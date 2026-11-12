@@ -1,0 +1,6 @@
+# preprocessing (preprocess.py)
+kloppy>=3.19
+pandas>=2.0
+numpy>=1.24
+# training / loader (soccer_dataset.py needs only numpy + torch)
+torch>=2.0

@@ -1,0 +1,405 @@
+{
+  "dfl_J03WMX": {
+    "source": "dfl",
+    "match": "J03WMX",
+    "teams": {
+      "0": "1. FC K\u00f6ln",
+      "1": "FC Bayern M\u00fcnchen"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 85369,
+    "windows": 2704,
+    "transition_windows": 989,
+    "sequences": 80,
+    "frames_5hz": 16552,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      1,
+      2
+    ],
+    "score_metadata": [
+      1,
+      2
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1789,
+    "n_passes": 984,
+    "n_shots": 21,
+    "event_offset_s": {
+      "1": -1.04,
+      "2": -0.68
+    },
+    "passer_ball_median_m": {
+      "1": 1.65,
+      "2": 2.59
+    },
+    "seconds": 49.9
+  },
+  "dfl_J03WN1": {
+    "source": "dfl",
+    "match": "J03WN1",
+    "teams": {
+      "0": "VfL Bochum 1848",
+      "1": "Bayer 04 Leverkusen"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 68377,
+    "windows": 2022,
+    "transition_windows": 944,
+    "sequences": 80,
+    "frames_5hz": 13148,
+    "players_tracked": 29,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      3,
+      0
+    ],
+    "score_metadata": [
+      3,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1429,
+    "n_passes": 728,
+    "n_shots": 21,
+    "event_offset_s": {
+      "1": 0.52,
+      "2": 0.28
+    },
+    "passer_ball_median_m": {
+      "1": 1.66,
+      "2": 1.87
+    },
+    "seconds": 46.0
+  },
+  "dfl_J03WOH": {
+    "source": "dfl",
+    "match": "J03WOH",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "SSV Jahn Regensburg"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 71945,
+    "windows": 2185,
+    "transition_windows": 847,
+    "sequences": 78,
+    "frames_5hz": 13852,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      4,
+      0
+    ],
+    "score_metadata": [
+      4,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1446,
+    "n_passes": 764,
+    "n_shots": 27,
+    "event_offset_s": {
+      "1": -0.24,
+      "2": 1.2
+    },
+    "passer_ball_median_m": {
+      "1": 2.51,
+      "2": 2.6
+    },
+    "seconds": 44.3
+  },
+  "dfl_J03WOY": {
+    "source": "dfl",
+    "match": "J03WOY",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "F.C. Hansa Rostock"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 76286,
+    "windows": 2284,
+    "transition_windows": 864,
+    "sequences": 87,
+    "frames_5hz": 14677,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      3,
+      1
+    ],
+    "score_metadata": [
+      3,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1562,
+    "n_passes": 867,
+    "n_shots": 22,
+    "event_offset_s": {
+      "1": 0.8,
+      "2": 0.2
+    },
+    "passer_ball_median_m": {
+      "1": 2.15,
+      "2": 1.99
+    },
+    "seconds": 46.9
+  },
+  "dfl_J03WPY": {
+    "source": "dfl",
+    "match": "J03WPY",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "1. FC N\u00fcrnberg"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 81460,
+    "windows": 2575,
+    "transition_windows": 845,
+    "sequences": 79,
+    "frames_5hz": 15853,
+    "players_tracked": 31,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      0,
+      1
+    ],
+    "score_metadata": [
+      0,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1572,
+    "n_passes": 891,
+    "n_shots": 26,
+    "event_offset_s": {
+      "1": -0.64,
+      "2": -1.12
+    },
+    "passer_ball_median_m": {
+      "1": 2.43,
+      "2": 2.98
+    },
+    "seconds": 47.4
+  },
+  "dfl_J03WQQ": {
+    "source": "dfl",
+    "match": "J03WQQ",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "FC St. Pauli"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 84352,
+    "windows": 2679,
+    "transition_windows": 880,
+    "sequences": 80,
+    "frames_5hz": 16432,
+    "players_tracked": 31,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      1,
+      0
+    ],
+    "score_metadata": [
+      1,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1658,
+    "n_passes": 925,
+    "n_shots": 27,
+    "event_offset_s": {
+      "1": 0.24,
+      "2": -0.28
+    },
+    "passer_ball_median_m": {
+      "1": 1.63,
+      "2": 2.26
+    },
+    "seconds": 45.7
+  },
+  "dfl_J03WR9": {
+    "source": "dfl",
+    "match": "J03WR9",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "1. FC Kaiserslautern"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 85316,
+    "windows": 2783,
+    "transition_windows": 791,
+    "sequences": 74,
+    "frames_5hz": 16723,
+    "players_tracked": 31,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      1,
+      2
+    ],
+    "score_metadata": [
+      1,
+      2
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1508,
+    "n_passes": 903,
+    "n_shots": 27,
+    "event_offset_s": {
+      "1": 0.2,
+      "2": -1.2
+    },
+    "passer_ball_median_m": {
+      "1": 2.29,
+      "2": 3.22
+    },
+    "seconds": 49.4
+  },
+  "metrica_1": {
+    "source": "metrica",
+    "match": "1",
+    "teams": {
+      "0": "Home",
+      "1": "Away"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 88251,
+    "windows": 2559,
+    "transition_windows": 583,
+    "sequences": 107,
+    "frames_5hz": 16839,
+    "players_tracked": 28,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      3,
+      0
+    ],
+    "score_metadata": null,
+    "unknown_role_players": 28,
+    "n_events": 1745,
+    "n_passes": 876,
+    "n_shots": 24,
+    "event_offset_s": 0.0,
+    "seconds": 76.1
+  },
+  "metrica_2": {
+    "source": "metrica",
+    "match": "2",
+    "teams": {
+      "0": "Home",
+      "1": "Away"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 83272,
+    "windows": 2322,
+    "transition_windows": 458,
+    "sequences": 110,
+    "frames_5hz": 15755,
+    "players_tracked": 26,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      3,
+      2
+    ],
+    "score_metadata": null,
+    "unknown_role_players": 26,
+    "n_events": 1935,
+    "n_passes": 1044,
+    "n_shots": 24,
+    "event_offset_s": 0.0,
+    "seconds": 73.4
+  },
+  "metrica_3": {
+    "source": "metrica",
+    "match": "3",
+    "teams": {
+      "0": "Team A",
+      "1": "Team B"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 97436,
+    "windows": 2885,
+    "transition_windows": 616,
+    "sequences": 109,
+    "frames_5hz": 18544,
+    "players_tracked": 35,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      0,
+      2
+    ],
+    "score_metadata": [
+      0,
+      2
+    ],
+    "unknown_role_players": 33,
+    "n_events": 3620,
+    "n_passes": 1211,
+    "n_shots": 20,
+    "event_offset_s": 0.0,
+    "seconds": 86.4
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "raw_hz": 25,
+  "hz": 5,
+  "t_obs": 20,
+  "t_pred": 20,
+  "stride_s": 1.0,
+  "n_agents": 23,
+  "slots": {
+    "home": [
+      0,
+      10
+    ],
+    "away": [
+      11,
+      21
+    ],
+    "ball": 22
+  },
+  "position_scale_m": [
+    52.5,
+    34.0
+  ],
+  "velocity_scale_mps": 10.0,
+  "hsr_speed_mps": 5.5,
+  "max_speed_mps": {
+    "player": 12.5,
+    "ball": 50.0
+  },
+  "splits": {
+    "train": [
+      "dfl_J03WMX",
+      "dfl_J03WOH",
+      "dfl_J03WOY",
+      "dfl_J03WPY",
+      "dfl_J03WQQ"
+    ],
+    "val": [
+      "dfl_J03WN1"
+    ],
+    "test": [
+      "dfl_J03WR9"
+    ],
+    "metrica": [
+      "metrica_1",
+      "metrica_2",
+      "metrica_3"
+    ]
+  },
+  "roles": [
+    "unknown",
+    "goalkeeper",
+    "defender",
+    "midfielder",
+    "forward"
+  ],
+  "event_types": [
+    "none",
+    "pass",
+    "set_piece",
+    "shot",
+    "duel",
+    "recovery",
+    "ball_out",
+    "foul",
+    "other"
+  ],
+  "node_features": [
+    "x",
+    "y",
+    "vx",
+    "vy",
+    "x_rel_ball",
+    "y_rel_ball",
+    "minutes_on_pitch",
+    "distance_covered",
+    "high_speed_running"
+  ],
+  "context_features": [
+    "match_minute",
+    "goal_diff",
+    "time_since_possession_change"
+  ],
+  "norm": {
+    "load_mean": [
+      38.51376724243164,
+      4420.22900390625,
+      348.7367858886719
+    ],
+    "load_std": [
+      25.68440818786621,
+      2925.936767578125,
+      281.8150939941406
+    ],
+    "context_mean": [
+      41.98145521852084,
+      -0.05769695018910437,
+      17.468998139446395
+    ],
+    "context_std": [
+      26.20408742529118,
+      1.0647210467706782,
+      21.25215326027854
+    ]
+  }
+}
