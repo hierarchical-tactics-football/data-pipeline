@@ -1,0 +1,235 @@
+\documentclass{article}
+
+% amsmath must load before the template: it redefines \And, which the template uses between authors.
+\usepackage{amsmath}
+% Course submission: "preprint" shows author names without the NeurIPS submission banner.
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usepackage{float}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+
+% Placeholder for details the team still has to fill in. Remove before submitting.
+\newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
+
+\newcommand{\Tobs}{T_{\text{obs}}}
+\newcommand{\Tpred}{T_{\text{pred}}}
+\newcommand{\zL}{\mathbf{z}_L}
+\newcommand{\zH}{\mathbf{z}_H}
+
+\title{Thinking Fast and Slow on the Pitch: Graph Hierarchical Reasoning Models for Long-Horizon Soccer Trajectory Forecasting}
+
+\author{%
+  Yash (Sahib) Sethi \\ University of Toronto \\ \texttt{sahib.sethi@mail.utoronto.ca} \And
+  Rayyan Aamir \\ University of Toronto \\ \texttt{rayyan.aamir@mail.utoronto.ca} \And
+  Jaejo Antony Manjila \\ University of Toronto \\ \texttt{jaejo.manjila@mail.utoronto.ca} \And
+  Inayah Dhaliwal \\ University of Toronto \\ \texttt{i.dhaliwal@mail.utoronto.ca}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Forecasting where every player and the ball will be several seconds ahead requires fast reactions to nearby players and a slower sense of what each team is trying to do. We test whether the Hierarchical Reasoning Model (HRM) is able to model this structure for soccer. HRM is a small recurrent architecture introduced for puzzle solving that couples a slow high-level module with a fast low-level one. A graph neural network (GNN) encodes each frame of tracking data as a graph over the 22 players and the ball; an HRM core then refines agent states by fast message passing, guided by slow team-level states that also receive the clock, the score, and the latest on-ball event. Following HRM-Agent, we also test carrying the recurrent state from one forecast window to the next as match conditions change. Given 4\,s of observed play, the model forecasts the next 4\,s for all agents, using open tracking data from seven Bundesliga matches and three Metrica Sports matches. Because an independent analysis attributed most of HRM's puzzle performance to its refinement loop rather than its hierarchy, we compare it against a plain LSTM baseline and graph models matched in parameters and compute, and ablate the hierarchy, the refinement loop, and the carry-over separately, reporting errors by horizon and game phase.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Optical tracking systems log the pitch coordinates of all 22 players and the ball many times per second in professional soccer. Analysts use this data to ask which pass options are about to open, which defender will press, and how quickly a team reorganizes after losing the ball, and each question needs a model of how the players move over the next few seconds.
+
+The input to our task is a sequence of observed states for $N = 23$ agents (22 players and the ball): for each agent and each time step $t \in \{1,\dots,\Tobs\}$, the model receives the agent's position and velocity in metres, its team and positional role, and match context such as the clock, the score, and the most recent on-ball event. The output is a sequence of future positions $\hat{\mathbf{y}}^{n}_{\tau} \in \mathbb{R}^2$ for every agent $n$ and future step $\tau \in \{1,\dots,\Tpred\}$. With the data resampled to 5\,Hz, we use $\Tobs = 20$ (4\,s of history) and $\Tpred = 20$ (4\,s of forecast).
+
+A deep model is a reasonable approach because physical extrapolation fails at these horizons. A constant-velocity model is competitive for pedestrians~\citep{scholler2020constant}, but on our data its player error grows from 2.5\,m at 2\,s to 7.2\,m at 4\,s, as players decelerate, cut, and respond to one another and to their team's plan. These responses have two timescales: individual reactions take fractions of a second, whereas building up, pressing, or counter-attacking unfolds over several seconds. A GNN suits the former: it treats players as an unordered set of nodes and passes messages along edges that encode their relative positions, as already done for soccer tactics~\citep{wang2024tacticai}.
+
+The Hierarchical Reasoning Model (HRM)~\citep{wang2025hrm} is a candidate for the latter. It couples a low-level recurrent module that updates at every step with a high-level module that updates once per cycle of low-level steps; with 27M parameters and about 1{,}000 training examples it solved hard Sudoku and maze puzzles and outperformed much larger models on ARC-AGI. HRM-Agent~\citep{dang2025hrmagent} carried the recurrent state across time steps in mazes whose doors open and close, much as a match keeps changing. We map the fast module onto message passing between agents and the slow module onto one state per team that also integrates match context. HRM's benefits are contested, however: a Transformer of similar size came within about 5 percentage points on ARC-AGI, with most of the gain coming from the outer refinement loop rather than the hierarchy~\citep{arcprize2025hrm}, and a single two-layer recursive network later outperformed HRM~\citep{jolicoeur2025trm}.
+
+We therefore ask: \emph{Does coupling slow team-level reasoning with fast agent-level graph updates improve long-horizon forecasts of all players and the ball, particularly during possession transitions, and is any gain due to the hierarchy rather than to recurrent depth or iterative refinement?} Hierarchical intent models for sports trajectories already exist~\citep{zhan2019generating,wang2026hierarchical}; we do not claim that idea, but we found no application of HRM to multi-agent forecasting or to sports. Our contributions are:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item A GNN + HRM forecaster with team-level slow states that integrate match context, and a variant that carries its state across consecutive windows.
+  \item Ablations that separate the hierarchy, recurrent depth, refinement segments, and state carry-over, against a plain LSTM baseline and graph models matched in parameters and compute.
+  \item An evaluation by horizon (1--4\,s) and game phase on open data from two providers.
+\end{itemize}
+
+\section{Background and Related Work}
+\label{sec:related}
+
+\paragraph{Soccer data and terminology.} \emph{Soccer Tracking data} record $(x, y)$ pitch coordinates for every player and the ball, recorded at 10--25\,Hz. \emph{Event data} provide timestamped actions such as passes and shots. A \emph{transition} is the short period after possession changes, when the ball switches between teams reorganize between attack and defence.
+
+\paragraph{Multi-agent trajectory forecasting.} The goal of multi-agent trajectory forecasting is to predict the future positions of multiple interacting agents. Performance is commonly measured using average displacement error (ADE), which averages the distance between predicted and actual positions across the forecast horizon, and final displacement error (FDE), which measures the error at the last predicted step. Approaches like Social LSTM~\citep{alahi2016social} introduced interaction-aware recurrent forecasting. Furthermore, AgentFormer~\citep{yuan2021agentformer} introduced attention across agents and time. For soccer specifically, FootBots~\citep{capellera2024footbots} and TranSPORTmer~\citep{capellera2024transportmer} forecast player movements with Transformers, both trained on proprietary LaLiga data, and TacticGen~\citep{xu2026tacticgen} generates football tactics using a diffusion Transformer.
+
+\paragraph{Graph neural networks for team sports.} GNNs offers a way to graph interactions between players. Players act as nodes which use edges to exchange information. GNNs update each node from messages computed on its neighbours and the connecting edges~\citep{gilmer2017neural}. GNNs could be extended by giving neighbours different weights~\citep{velickovic2018graph}. For team sports, they have been used for trajectory generation with graph variational RNNs~\citep{yeh2019diverse}, imputation of off-screen players~\citep{omidshafiei2022multiagent}, and TacticAI~\citep{wang2024tacticai}, which predicts receivers and shots from 7{,}176 Premier League corner kicks. While these approaches capture player interactions, they do not explicitly separate reasoning into fast player-level and slower team-level processes.
+
+\paragraph{Hierarchical and recurrent reasoning.} Sports models have used high-level ``macro-intents'' to guide low-level trajectories~\citep{zhan2019generating}, and a team-intention module with recursive reasoning between teams was recently proposed for sports forecasting~\citep{wang2026hierarchical}. HRM~\citep{wang2025hrm} instead learns the hierarchy implicitly with two recurrent Transformer modules updated at different rates, trained with deep supervision over repeated refinement segments. On held-out ARC-AGI-1 tasks, the ARC Prize team found that a similarly sized Transformer came within about 5 percentage points of HRM, that two refinement segments instead of one added about 13 points, and that changing the number of high- and low-level steps only reduced accuracy~\citep{arcprize2025hrm}. The Tiny Recursive Model~\citep{jolicoeur2025trm} replaced both modules with one 7M-parameter network and scored higher. HRM-Agent~\citep{dang2025hrmagent} trained HRM by reinforcement learning in mazes with changing doors, where carrying the state across steps learned faster than resetting it in four of five runs. Any benefit we observe must therefore be attributed to the right component.
+
+\section{Data}
+\label{sec:data}
+
+\paragraph{Sources.} We use two openly available datasets, summarized in Table~\ref{tab:data}. The primary dataset, published by \citet{bassek2025integrated} and provided by the Deutsche Fu{\ss}ball Liga (DFL), contains synchronized tracking and event data for seven 2022/23 Bundesliga matches. The secondary dataset contains three anonymized matches released by Metrica Sports~\citep{metrica2020sample}, from a different provider and competition. Both are loaded with the open-source \texttt{kloppy} library~\citep{kloppy}. Table~\ref{tab:fields} lists the input fields and how each is used.
+
+\begin{table}[t]
+  \caption{The two datasets. Frame and window counts are after filtering to ball-in-play frames; a window is 8\,s long (4\,s observed, 4\,s forecast) with a 1\,s stride.}
+  \label{tab:data}
+  \centering
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    & DFL~\citep{bassek2025integrated} & Metrica~\citep{metrica2020sample} \\
+    \midrule
+    Matches & 7 (Bundesliga 1 and 2, 2022/23) & 3 (anonymized) \\
+    Sampling rate, agents & 25\,Hz, 22 players + ball & 25\,Hz, 22 players + ball \\
+    License & CC-BY 4.0 & Public sample release \\
+    Role in project & Train / validation / test & Cross-dataset test only \\
+    Ball-in-play frames & 553{,}105 (6.1\,h) & 268{,}959 (3.0\,h) \\
+    Windows & 17{,}232, of which 6{,}160 (36\%) transitions & 7{,}766 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \caption{Input fields. Counts are for the first DFL match, which has 1{,}789 annotated events.}
+  \label{tab:fields}
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{lXl}
+    \toprule
+    Field & Availability & Use in the model \\
+    \midrule
+    Player and ball positions & Both datasets, 25\,Hz & Node features \\
+    Velocities & Derived by finite differences & Node features \\
+    Possession & DFL per frame; Metrica from events & Node type, phase labels \\
+    Event annotations & Both (DFL: 984 passes, 21 shots) & Last event type: context \\
+    Match clock and score & Timestamps; goals from shot outcomes & Context \\
+    Team and role & Team in both; DFL starting positions & Node type and role embeddings \\
+    Substitutions, playing time & DFL: 10 substitution events & Minutes on pitch (node) \\
+    Physical load & Derived: distance and high-speed running & Fatigue proxies (node) \\
+    Tactical labels & Not provided (formation field empty) & Stretch: clustered formations \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Cleaning and formatting.} The following steps run in one preprocessing script so they can be rerun exactly.
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=2pt]
+  \item \textbf{Coordinates and direction.} Convert positions to pitch-centred metres, $x \in [-52.5, 52.5]$, $y \in [-34, 34]$, and mirror each window so the team in possession attacks towards $+x$.
+  \item \textbf{Ball-in-play filter and resampling.} Drop out-of-play frames (DFL status flag; untracked ball for Metrica), compute velocities by central differences at 25\,Hz, and keep every fifth frame (5\,Hz).
+  \item \textbf{Windowing.} Extract $\Tobs + \Tpred = 40$-step (8\,s) windows with a 1\,s stride within one half, kept in order for the carry-over experiment; mask agents missing from a frame (e.g., before a substitution).
+  \item \textbf{Context.} Align events to frames by timestamp; compute the match minute, goal difference, time since the last possession change, and each player's minutes on the pitch and distance covered.
+  \item \textbf{Phase labels.} A window is a \emph{transition} if possession changes between 1\,s before the forecast starts and the end of the horizon, and \emph{settled} otherwise.
+  \item \textbf{Normalization.} Divide positions by $(52.5, 34)$ and velocities by $10\,\text{m/s}$; standardize context features.
+\end{enumerate}
+
+\paragraph{Splits.} Neighbouring windows overlap, so we split by match: five DFL matches for training, one for validation, and one for testing. The Metrica matches are used only as a cross-dataset test, with the context features that both providers support. During training, each window is reflected across the long axis ($y \mapsto -y$) with probability 0.5.
+
+\paragraph{Exploratory analysis and difficulty.} Figure~\ref{fig:eda} summarizes the exploratory analysis. Players move at a median of 2.1\,m/s (95th percentile 5.3\,m/s), whereas the ball has a median of 6.2\,m/s and a long tail beyond 18.9\,m/s, so we report player and ball errors separately. Of the 17{,}232 DFL windows, 6{,}160 (36\%) are transitions, between 28\% and 47\% per match, which gives 791--989 transition windows in any single test match. The constant-velocity baseline's player error is 0.9\,m at 1\,s, 2.5\,m at 2\,s, and 7.2\,m at 4\,s, nearly tripling when the horizon doubles, and its ball error reaches 28.9\,m at 4\,s. The Metrica matches give slightly lower errors (players 6.3\,m at 4\,s), indicating a modest shift between providers. The main difficulties are limited data (seven matches, which favours HRM's small-data design but risks overfitting), the multimodality of the future at 4\,s, and the imbalance between transition and settled windows.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/eda.pdf}
+  \caption{Exploratory analysis of the seven DFL matches. (a) Normalized histograms of player and ball speeds during play. (b) Settled and transition windows per match. (c) Constant-velocity error at each forecast step up to 4\,s.}
+  \label{fig:eda}
+\end{figure}
+
+\section{Model Architecture}
+\label{sec:model}
+
+\begin{figure}[t]
+\centering
+\small
+\begin{tikzpicture}[
+  stage/.style={draw, rounded corners=2pt, align=center, text width=1.8cm, minimum height=2.0cm},
+  mod/.style={draw, rounded corners=2pt, align=center, text width=2.7cm, minimum height=0.75cm, font=\footnotesize},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+]
+  \node[stage, fill=blue!8] (in) {Observed tracks\\$N \times \Tobs$\\+ context};
+  \node[stage, fill=gray!12, right=0.4cm of in] (enc) {Graph encoder:\\GNN per frame, GRU over time};
+  \node[mod, fill=orange!30] (H) at ($(enc.east)+(2.05,0.7)$) {H: team states\\slow, every $T$ steps};
+  \node[mod, fill=orange!10] (L) at ($(enc.east)+(2.05,-0.7)$) {L: agent graph\\fast, every step};
+  \node[draw, dashed, rounded corners=3pt, fit=(H)(L), inner sep=4pt] (core) {};
+  \node[stage, fill=green!12, right=0.4cm of core] (dec) {Decoder:\\MLP per agent};
+  \node[stage, fill=blue!8, right=0.4cm of dec] (out) {Forecast\\$N \times \Tpred \times 2$\\(metres)};
+  \draw[arr] (in) -- (enc);
+  \draw[arr] (enc.east |- L.west) -- node[above, font=\scriptsize]{$\tilde{\mathbf{x}}$} (L.west);
+  \draw[arr] ($(L.north)+(-0.35,0)$) -- node[left, font=\scriptsize]{pool} ($(H.south)+(-0.35,0)$);
+  \draw[arr] ($(H.south)+(0.35,0)$) -- node[right, font=\scriptsize]{guide} ($(L.north)+(0.35,0)$);
+  \draw[arr] (core.east |- dec.west) -- (dec.west);
+  \draw[arr] (dec) -- (out);
+  \node[above=0.1cm of core.north, font=\scriptsize] {HRM core: $N_c$ cycles $\times$ $T$ steps, repeated for $M$ segments};
+  \draw[arr, dashed] ($(core.south)+(0.6,0)$) -- ++(0,-0.35) -| node[pos=0.25, below, font=\scriptsize]{final state initializes the next window (carry-over)} ($(core.south)+(-0.6,0)$);
+\end{tikzpicture}
+\caption{Overview of the proposed model. A graph encoder summarizes each agent's observed history. In the HRM core, the low-level module (L) updates agent states by message passing at every step; the high-level module (H) updates one state per team, plus a context state, once every $T$ steps. A decoder maps each agent's final state to its 4\,s forecast. In the carry-over variant, the final state initializes the next window, 1\,s later.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Graph encoder.} Figure~\ref{fig:arch} shows the model. At each observed step, the agents form a fully connected graph. Node $n$ has features $\mathbf{s}^n_t$: normalized position, velocity, position relative to the ball, minutes on the pitch, and distance covered, plus learned embeddings of its type (in possession, out of possession, or ball) and its positional role (goalkeeper, defender, midfielder, forward). Edge $(n, m)$ has features $\mathbf{e}^{nm}_t$: relative displacement, distance, and whether the two agents are teammates. Two graph attention layers~\citep{velickovic2018graph} compute messages $\mathrm{MLP}([\mathbf{h}^n_t, \mathbf{h}^m_t, \mathbf{e}^{nm}_t])$ and aggregate them with learned attention weights. A GRU~\citep{cho2014learning} shared across agents then runs over the $\Tobs$ steps, and its final hidden state is the agent's input representation $\tilde{\mathbf{x}}^n \in \mathbb{R}^{d}$, with $d = 128$. No player-identity embedding is used, so the model is equivariant to agent order.
+
+\paragraph{HRM core.} The low-level state $\zL \in \mathbb{R}^{N \times d}$ has one vector per agent. The high-level state $\zH \in \mathbb{R}^{K \times d}$ has $K = 3$ vectors: one for each team and one for the context. Following HRM~\citep{wang2025hrm}, over $N_c$ cycles of $T$ low-level steps,
+\begin{align}
+  \zL^{i} &= f_L\big(\zL^{i-1} + B(\zH^{i-1}) + \tilde{\mathbf{x}}\big), \\
+  \zH^{i} &= \begin{cases} f_H\big(\zH^{i-1} + P(\zL^{i}) + \mathbf{c}\big) & \text{if } i \equiv 0 \pmod{T}, \\ \zH^{i-1} & \text{otherwise}, \end{cases}
+\end{align}
+where $f_L$ is a Transformer block whose attention runs over the agents and reads the edge features, $f_H$ is a Transformer block over the $K$ high-level vectors, $P$ pools each team's agent states by attention, $B$ adds each team's high-level vector to its players' states and the context vector to the ball's, and $\mathbf{c}$ embeds the match minute, goal difference, time since the last possession change, and type of the last event. As in HRM, both blocks use post-normalization with RMSNorm, gated linear units, and no bias terms, and inputs are combined by addition; we omit HRM's rotary position encoding because agents have no order and their positions are already inputs. We use $N_c = 2$ and $T = 4$.
+
+\paragraph{Decoder and training.} HRM reads its answer from $\zH$; because we need one output per agent, an MLP maps $[\zL^{n}, B(\zH)^{n}]$ to displacements $\Delta\hat{\mathbf{y}}^n_\tau$, whose cumulative sum is added to the last observed position. As in HRM, we run $M = 4$ \emph{segments}, each applying the full $N_c T$-step core to the previous segment's detached state and supervised by the ADE loss on its forecast. Within a segment we compare HRM's one-step gradient approximation with full backpropagation, which is affordable at this depth. HRM's adaptive halting rewards an exactly correct answer, which has no analogue in regression, so we fix $M$. In the \emph{carry-over} variant, following HRM-Agent~\citep{dang2025hrmagent}, the windows of one ball-in-play sequence are processed in order and the final detached state of each initializes the next. We train in PyTorch~\citep{paszke2019pytorch} with AdamW~\citep{loshchilov2019adamw} (learning rate $3\times10^{-4}$, batch size 64) for up to 60 epochs with early stopping, with three seeds per configuration on one GPU.
+
+\paragraph{Baseline and ablations.} Our baseline (B1) is a plain LSTM: a two-layer encoder--decoder (hidden size 128) shared across agents that sees only each agent's own past, with no graph, context, or reasoning core. We also report (B2) constant velocity over the last 0.4\,s as a physics reference; (B3) the graph encoder and decoder without the core; and (B4) the graph encoder followed by a non-recurrent stack of graph and Transformer layers with the core's parameter count, the analogue of the ARC Prize team's similarly sized Transformer. Ablations change one component each: (A1) \emph{no hierarchy}, one recurrent module run for the same $N_c T$ steps with matched parameters, as in the Tiny Recursive Model; (A2) \emph{no refinement}, $M = 1$, plus more segments at test time than in training; (A3) \emph{carry-over} versus reset; (A4) \emph{per-agent} high-level states, as in HRM, instead of team states; and (A5) kinematic inputs only, without context, fatigue, and role features. We report player and ball ADE and FDE at 1--4\,s, separately for transition and settled windows, as mean and standard deviation over seeds, with parameters and inference time. We expect (H1) the full model to beat the plain LSTM at every horizon, and B4 by a margin that grows with the horizon; (H2) a gap to A1 only if the hierarchy itself helps, which the ARC-AGI results make uncertain and which is informative either way; and (H3) carry-over to help more in settled play than in transitions, when the carried state goes stale.
+
+\section{Ethical Considerations}
+\label{sec:ethics}
+
+\paragraph{Data collection and consent.} Professional players are tracked under league agreements rather than individual consent for research, and the DFL data name them. Our model uses positional roles rather than identities, and we will not rank or evaluate named individuals. Fatigue features are physical-load data, which clubs treat as sensitive, so we never report them per player.
+
+\paragraph{Misuse.} A natural application is ``decision quality'' scoring, which compares a player's movement with the forecast. But forecast error is not a poor decision: a model trained on seven matches learns what is typical in that sample, so unconventional players would appear ``wrong'', and such scores in selection or contracts would present a small sample's biases as objective. Calling the high-level states ``strategy'' also invites over-interpretation, so we describe them only through measured effects. Forecasts could aid in-play betting, so we use only historical matches.
+
+\paragraph{Representativeness.} Both datasets cover a few elite men's matches, so results may not transfer to women's, youth, or amateur football. Extracting tracking data from amateur video would create surveillance risks for people, including minors, who never agreed to be tracked.
+
+\section{Work Division}
+\label{sec:work}
+
+
+Table~\ref{tab:work} lists responsibilities and milestones; the team meets weekly on Tuesdays, 5--6\,pm. C and D need A's data loader by the end of Week 1, and B's evaluation code must be ready before the Week 3 runs; fixing the data interface (tensor shapes, masks, window order) in Week 1 lets model work start on synthetic tensors. Each member expects 6--8 hours per week.
+
+\begin{table}[H]
+  \caption{Work plan: responsibilities (top) and weekly milestones (bottom). Each member writes up their own components and reviews another member's code weekly.}
+  \label{tab:work}
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{lX}
+    \toprule
+    Member & Responsibilities \\
+    \midrule
+    Yash & Data preprocessing, feature engineering, constant-velocity and LSTM baselines, documentation. \\
+    Rayyan & Graph encoder, graph-only baseline, agent interaction modeling, testing. \\
+    Inayah & HRM core, refinement mechanism, decoder, training and integration. \\
+    Jaejo & Carry-over implementation, compute-matched baseline, ablations, evaluation metrics. \\
+    \midrule
+    Week & Milestones \\
+    \midrule
+    1 (Nov 3--9) & TA feedback (all); data pipeline and context features (A); constant velocity (B). \\
+    2 (Nov 10--16) & LSTM and graph baselines (B); GNN + HRM on real data (C); carry-over loader (D). \\
+    3 (Nov 17--23) & Full model and B4, three seeds (C, B); ablations A1--A3 (D). \\
+    4 (Nov 24--30) & Ablations A4--A5 and cross-dataset test (D, A); stretch goals (C); error analysis (B). \\
+    5 (Dec 1--7) & Final report (all); reproducibility check by a member who did not write the code. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+{
+\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+\end{document}
