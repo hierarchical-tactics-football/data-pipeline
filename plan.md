@@ -85,4 +85,5 @@ What the graph encoder (proposal Section 4, "Graph encoder") gets from the loade
 - **Where model code goes:** `../tactical-models/` (currently empty). Import the loader from here rather than copying it.
 
 ## 7. Changelog
+- **2026-12-06:** Dataset expansion started: [dataset-expansion/plan.md](dataset-expansion/plan.md). `preprocess.py --version 2` (past-only velocities + 20 SkillCorner matches, about 41k windows); version 1 is unchanged. DFL/Metrica v2 rebuild and the learning curve are still to do.
 - **2026-11-12:** Pipeline (`preprocess.py`, `soccer_dataset.py`, `check_data.py`) and the processed data for all 10 matches are committed. `check_data.py --processed .` passes. Added `CLAUDE.md` and this `plan.md`.

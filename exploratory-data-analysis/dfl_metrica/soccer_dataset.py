@@ -69,13 +69,19 @@ class SoccerWindows(Dataset):
     role_mode: "full" uses provider roles (DFL only); "gk_only" keeps only goalkeepers, the
                role information both providers support (use it for the Metrica test, and
                for any model you want to evaluate on Metrica).
+    extrapolated_inputs: data version 2 only, for sources with a `detected` flag (SkillCorner
+               broadcast tracking). Targets (`mask_fut`) always keep only measured positions.
+               True (default) feeds the provider's extrapolated positions of off-camera players
+               as inputs, as DFL inputs are complete; False masks them in `mask_obs` too.
     """
 
-    def __init__(self, root="processed", split="train", augment=False, mirror=True, role_mode="full"):
+    def __init__(self, root="processed", split="train", augment=False, mirror=True, role_mode="full",
+                 extrapolated_inputs=True):
         self.root = Path(root)
         self.meta = json.loads((self.root / "meta.json").read_text())
         self.keys = self.meta["splits"][split] if isinstance(split, str) else list(split)
         self.augment, self.mirror, self.role_mode = augment, mirror, role_mode
+        self.extrapolated_inputs = extrapolated_inputs
         norm = self.meta["norm"]
         self.load_mean = np.array(norm["load_mean"], dtype=np.float32)
         self.load_std = np.array(norm["load_std"], dtype=np.float32)
@@ -115,6 +121,12 @@ class SoccerWindows(Dataset):
         pos = a["pos"][f0:f0 + T_OBS + T_PRED].copy()   # (40, N, 2) metres, home attacks +x
         vel = a["vel"][f0:f0 + T_OBS + T_PRED].copy()
         mask = ~np.isnan(pos).any(-1)
+        mask_obs, mask_fut = mask[:T_OBS], mask[T_OBS:]
+        if "detected" in a:  # version 2, broadcast tracking: targets only where measured
+            det = a["detected"][f0:f0 + T_OBS + T_PRED]
+            mask_fut = mask_fut & det[T_OBS:]
+            if not self.extrapolated_inputs:
+                mask_obs = mask_obs & det[:T_OBS]
         poss = int(a["win_poss"][w])
         poss_team = poss if poss >= 0 else 0
 
@@ -131,11 +143,13 @@ class SoccerWindows(Dataset):
         obs_pos, fut_pos = pos[:T_OBS], pos[T_OBS:]
         rel = obs_pos - obs_pos[:, BALL:BALL + 1]
         rel[:, BALL] = 0
-        load = (a["load"][f0:f0 + T_OBS] - self.load_mean) / self.load_std    # (20, 22, 3)
+        load = a["load"][f0:f0 + T_OBS]
+        load = np.where(np.isnan(load), self.load_mean, load)  # v2: features a source lacks -> 0
+        load = (load - self.load_mean) / self.load_std    # (20, 22, 3)
         load = np.concatenate([load, np.zeros((T_OBS, 1, 3), np.float32)], axis=1)
         x = np.concatenate([obs_pos / self.pos_scale, vel[:T_OBS] / self.vel_scale,
                             rel / self.pos_scale, load], axis=-1).astype(np.float32)
-        x *= mask[:T_OBS, :, None]
+        x *= mask_obs[:, :, None]
 
         agent_type = np.where(TEAM_OF_SLOT == 2, 2, np.where(TEAM_OF_SLOT == poss_team, 0, 1))
         seg = int(a["win_seg"][w])
@@ -150,10 +164,10 @@ class SoccerWindows(Dataset):
 
         return {
             "x_obs": x,
-            "mask_obs": mask[:T_OBS],
+            "mask_obs": mask_obs,
             "obs_pos": obs_pos.astype(np.float32),
             "y_fut": fut_pos.astype(np.float32),
-            "mask_fut": mask[T_OBS:],
+            "mask_fut": mask_fut,
             "last_pos": obs_pos[-1].astype(np.float32),
             "agent_type": agent_type.astype(np.int64),
             "team": TEAM_OF_SLOT.astype(np.int64),
