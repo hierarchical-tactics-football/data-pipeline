@@ -33,6 +33,11 @@ def cv_errors(a):
         v = (obs[-1] - obs[-3]) / 2
         pred = obs[-1] + v * np.arange(1, T_PRED + 1)[:, None, None]
         err = np.linalg.norm(pred - fut, axis=-1)
+        if "detected" in a:  # version 2 broadcast tracking: score measured targets only
+            det = a["detected"][f0 + T_OBS:f0 + T_OBS + T_PRED, :22] & valid[None, :22]
+            errs["player"].append(np.nansum(err[:, :22] * det, 1) / np.maximum(det.sum(1), 1))
+            errs["ball"].append(err[:, 22])
+            continue
         errs["player"].append(err[:, :22][:, valid[:22]].mean(axis=1))
         errs["ball"].append(err[:, 22])
     return {k: np.mean(v, axis=0) for k, v in errs.items()}
@@ -53,8 +58,9 @@ def main():
     check(all((args.processed / f"{k}.npz").exists() for k in seen), "every split match is processed")
 
     print("Per match: counts, events and constant-velocity error vs. eda_stats.json")
-    totals = {"dfl": [0, 0, 0], "metrica": [0, 0, 0]}
-    cv_all = {"dfl": [], "metrica": []}
+    sources = sorted({i["source"] for i in infos.values()})
+    totals = {s: [0, 0, 0] for s in sources}
+    cv_all = {s: [] for s in sources}
     for key, info in infos.items():
         src, mid = info["source"], info["match"]
         a = dict(np.load(args.processed / f"{key}.npz"))
@@ -102,7 +108,7 @@ def main():
         totals[src][1] += n
         totals[src][2] += info["transition_windows"]
 
-    for src in ("dfl", "metrica"):
+    for src in sources:
         e = eda.get(f"{src}:total")
         f, w, tr = totals[src]
         print(f" {src} total: {f} ball-in-play frames ({f / 25 / 3600:.1f} h), {w} windows, {tr} transitions")

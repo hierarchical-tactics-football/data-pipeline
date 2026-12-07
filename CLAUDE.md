@@ -12,6 +12,8 @@ Data side of the CSC413 project *"Thinking Fast and Slow on the Pitch"*: a GNN +
 ```
 data-pipeline/
   proposal/                         proposal.tex + proposal.pdf
+  dataset-expansion/                data version 2: plan.md (status), licences.md, handoff.md, v2/ (processed data)
+  raw/                              downloaded provider files (gitignored)
   exploratory-data-analysis/
     README.md                       intent: shared utils here, one folder per dataset
     dfl_metrica/                    the whole pipeline (README.md has the full spec)
@@ -50,9 +52,11 @@ cd exploratory-data-analysis/dfl_metrica
 pip install -r requirements.txt                 # kloppy only needed for preprocess.py
 python check_data.py --processed .              # must end with "All checks passed"
 python preprocess.py --out . --only dfl_J03WMX --force   # rebuild one match (~1 min)
+python preprocess.py --version 2 --raw-dir ../../raw    # version 2 -> dataset-expansion/v2 (v1 stays untouched)
 ```
 
 ## Invariants — do not break
+- **Version 1 data (`dfl_metrica/*.npz`, `meta.json`) is frozen**: models trained on it must stay reproducible. New data goes in a new version folder (`dataset-expansion/v2/`), never over v1.
 - Split **by match** only (windows overlap). Train: J03WMX, J03WOH, J03WOY, J03WPY, J03WQQ; val: J03WN1; test: J03WR9; Metrica = cross-dataset test only.
 - Normalization stats come from training matches only (`meta.json["norm"]`).
 - Targets and reported errors are in metres; model inputs are normalized.

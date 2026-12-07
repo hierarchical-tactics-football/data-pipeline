@@ -64,12 +64,31 @@ METRICA_EVENT_FILES = {
     3: "Sample_Game_3/Sample_Game_3_events.json",
 }
 
+# SkillCorner open data (version 2 only): 2024/25 A-League, broadcast tracking at 10 fps, MIT.
+# Ordered by date; the last two are held out as their own test split.
+SKILLCORNER_MATCHES = [1874553, 1886347, 1899585, 1925299, 1927964, 1953632, 1959846, 1986691, 1996436,
+                       1996435, 2006229, 2006363, 2007448, 2007721, 2010085, 2011166, 2013725, 2015213,
+                       2016236, 2017461]
+SKILLCORNER_HZ = 10
+SKILLCORNER_URL = "https://media.githubusercontent.com/media/SkillCorner/opendata/master/data/matches/{m}/{f}"
+SKILLCORNER_POSITION_ROLE = {  # player_position in the dynamic events
+    "GK": 1, "LB": 2, "RB": 2, "LCB": 2, "RCB": 2, "CB": 2, "LWB": 2, "RWB": 2,
+    "LDM": 3, "RDM": 3, "DM": 3, "LCM": 3, "RCM": 3, "CM": 3, "LM": 3, "RM": 3, "AM": 3,
+    "LW": 4, "RW": 4, "CF": 4, "ST": 4, "LF": 4, "RF": 4,
+}
+
 # Match-level split (neighbouring windows overlap, so never split within a match).
 SPLITS = {
     "train": [f"dfl_{m}" for m in ["J03WMX", "J03WOH", "J03WOY", "J03WPY", "J03WQQ"]],
     "val": ["dfl_J03WN1"],
     "test": ["dfl_J03WR9"],
     "metrica": [f"metrica_{g}" for g in METRICA_MATCHES],  # cross-dataset test only
+}
+# Version 2: SkillCorner added to train only; val/test/metrica unchanged so results stay comparable.
+SPLITS_V2 = {
+    **SPLITS,
+    "train": SPLITS["train"] + [f"skillcorner_{m}" for m in SKILLCORNER_MATCHES[:-2]],
+    "skillcorner_test": [f"skillcorner_{m}" for m in SKILLCORNER_MATCHES[-2:]],
 }
 
 ROLES = ["unknown", "goalkeeper", "defender", "midfielder", "forward"]
@@ -132,6 +151,25 @@ def central_diff(p: np.ndarray, dt: float, max_speed: np.ndarray) -> np.ndarray:
     v = (fwd + bwd) / 2                                       # = (p[t+1] - p[t-1]) / 2dt
     v = np.where(np.isnan(v), fwd, v)
     return np.where(np.isnan(v), bwd, v)
+
+
+def backward_diff(p: np.ndarray, dt: float, max_speed: np.ndarray, k: int = 1) -> np.ndarray:
+    """Velocity from past positions only (version 2): mean of the last k clean steps ending at t.
+
+    With k = 2 at 25 Hz this spans the same 80 ms as the central difference, but never looks
+    ahead, so the last observed step no longer sees the first 40 ms of the forecast. Only the
+    first frame of p (no past) falls back to the forward step; elsewhere a frame with no clean
+    past step stays NaN (zero in the loader).
+    """
+    d = clean_steps(p, dt, max_speed) / dt                     # step t-1 -> t, at index t-1
+    bwd = np.concatenate([np.full_like(p[:1], np.nan), d])     # step ending at t
+    shifted = [np.concatenate([np.full_like(p[:j], np.nan), bwd[:len(bwd) - j]]) for j in range(k)]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        v = np.nanmean(np.stack(shifted), axis=0)
+    if len(d):
+        v[0] = d[0]
+    return v
 
 
 def segments(alive: np.ndarray, period: np.ndarray):
@@ -221,6 +259,45 @@ def load_metrica(game: int, raw_dir: Path | None):
     return tracking, path
 
 
+def load_skillcorner(match_id: int, raw_dir: Path | None):
+    """Tracking from local files (downloaded on first use; the .jsonl files are in Git LFS)."""
+    from kloppy import skillcorner
+
+    d = (raw_dir or Path("raw")) / "skillcorner" / str(match_id)
+    files = {k: f"{match_id}_{k}" for k in ("match.json", "tracking_extrapolated.jsonl", "dynamic_events.csv")}
+    for f in files.values():
+        download(SKILLCORNER_URL.format(m=match_id, f=f), d / f)
+    tracking = skillcorner.load(meta_data=str(d / files["match.json"]),
+                                raw_data=str(d / files["tracking_extrapolated.jsonl"]),
+                                coordinates="secondspectrum", include_empty_frames=True)
+    return tracking, d
+
+
+def skillcorner_detected(d: Path, match_id, frame_id: np.ndarray, player_ids: list):
+    """is_detected per frame for players (F, P) and ball (F,), aligned to kloppy's frame ids.
+
+    SkillCorner fills off-camera players and the ball with extrapolated positions; only
+    detected positions may be used as targets (dataset-expansion/plan.md, constraint 4).
+    """
+    col = {p: i for i, p in enumerate(player_ids)}
+    row = {int(f): i for i, f in enumerate(frame_id)}
+    det = np.zeros((len(frame_id), len(player_ids)), dtype=bool)
+    ball = np.zeros(len(frame_id), dtype=bool)
+    with open(d / f"{match_id}_tracking_extrapolated.jsonl") as fh:
+        for line in fh:
+            fr = json.loads(line)
+            i = row.get(int(fr["frame"]))
+            if i is None:
+                continue
+            for pd_ in fr.get("player_data") or []:
+                j = col.get(str(pd_["player_id"]))
+                if j is not None:
+                    det[i, j] = bool(pd_.get("is_detected"))
+            b = fr.get("ball_data") or {}
+            ball[i] = b.get("x") is not None and bool(b.get("is_detected"))
+    return det, ball
+
+
 # --------------------------------------------------------------------------- events
 def dfl_events(events_ds, team_index: dict):
     """List of (period, seconds, type_id, team, goal_for) from a kloppy EventDataset."""
@@ -293,6 +370,60 @@ def metrica_events(path: Path, team_index: dict):
     return rows
 
 
+def skillcorner_events(d: Path, match_id, team_index: dict, home_team_id):
+    """On-ball events and goals from SkillCorner's dynamic events.
+
+    Returns (rows, goals, positions): rows are (frame, type_id, team) with frame the tracking
+    frame id; goals are (frame, team) found where the running score changes; positions maps
+    player id -> the position he played most often (for roles).
+    SkillCorner is not an event provider: player possessions are mapped by how they end,
+    engagements become duels with an unknown winner (team -1), and a possession ending in a
+    throw-in, goal kick or corner becomes ball_out.
+    """
+    import pandas as pd
+
+    ev = pd.read_csv(d / f"{match_id}_dynamic_events.csv", low_memory=False)
+    team_index = {str(k): v for k, v in team_index.items()}  # kloppy ids may be int or str
+    end_map = {"pass": EV["pass"], "shot": EV["shot"], "clearance": EV["other"],
+               "possession_loss": EV["other"], "direct_regain": EV["recovery"],
+               "indirect_regain": EV["recovery"], "foul_suffered": EV["foul"],
+               "foul_committed": EV["foul"], "direct_disruption": EV["other"],
+               "indirect_disruption": EV["other"]}
+    set_piece = ("throw_in", "free_kick", "corner", "goal_kick")
+    rows = []
+    for r in ev.itertuples(index=False):
+        team = team_index.get(str(int(r.team_id)), -1) if pd.notna(r.team_id) else -1
+        if r.event_type == "player_possession":
+            kind = end_map.get(str(r.end_type), -1)
+            before, after = str(r.game_interruption_before), str(r.game_interruption_after)
+            if kind == EV["pass"] and before.startswith(set_piece):
+                kind = EV["set_piece"]
+            if after.startswith(("throw_in", "goal_kick", "corner")):
+                kind = EV["ball_out"]
+            if kind >= 0:
+                rows.append((int(r.frame_end), kind, team))
+        elif r.event_type == "on_ball_engagement":  # a regain is a recovery; otherwise the winner is unknown
+            if str(r.end_type).endswith("regain"):
+                rows.append((int(r.frame_end), EV["recovery"], team))
+            else:
+                rows.append((int(r.frame_start), EV["duel"], -1))
+    # running score from each event's team_score / opponent_team_score
+    home = (ev["team_id"] == home_team_id)
+    h = np.where(home, ev["team_score"], ev["opponent_team_score"]).astype(float)
+    a = np.where(home, ev["opponent_team_score"], ev["team_score"]).astype(float)
+    order = np.argsort(ev["frame_start"].to_numpy(), kind="stable")
+    goals, prev = [], (0.0, 0.0)
+    for i in order:
+        if np.isnan(h[i]) or np.isnan(a[i]):
+            continue
+        for team, (now, before) in enumerate(((h[i], prev[0]), (a[i], prev[1]))):
+            goals += [(int(ev["frame_start"].iloc[i]), team)] * max(0, int(now - before))
+        prev = (max(prev[0], h[i]), max(prev[1], a[i]))
+    positions = (ev.dropna(subset=["player_id", "player_position"])
+                 .groupby("player_id")["player_position"].agg(lambda s: s.mode().iloc[0]).to_dict())
+    return rows, goals, {str(int(k)): v for k, v in positions.items()}
+
+
 def estimate_event_offset(ts, period, rows, pid_to_col, pos_static_xy, ball_xy):
     """Per-period offset (s) to add to DFL event times so passers are closest to the ball."""
     offsets, quality = {}, {}
@@ -319,12 +450,24 @@ def estimate_event_offset(ts, period, rows, pid_to_col, pos_static_xy, ball_xy):
 
 
 # --------------------------------------------------------------------------- main per match
-def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, dict]:
+def process_match(source: str, match_id, raw_dir: Path | None, version: int = 1) -> tuple[dict, dict]:
+    """version 1: the original output (central-difference velocities), kept byte-identical.
+    version 2: velocities from past positions only (backward_diff); SkillCorner supported."""
     t_start = time.time()
+    raw_hz = SKILLCORNER_HZ if source == "skillcorner" else RAW_HZ
+    step5 = raw_hz // HZ                     # raw frames per 5 Hz step
+    if version == 1:
+        vel_fn = central_diff
+    else:
+        def vel_fn(p, dt, ms):
+            return backward_diff(p, dt, ms, k=max(1, round(0.08 * raw_hz)))
     if source == "dfl":
         tracking, events_ds = load_dfl(match_id, raw_dir)
-    else:
+    elif source == "metrica":
         tracking, events_path = load_metrica(match_id, raw_dir)
+    else:
+        assert version >= 2, "SkillCorner is only in version 2"
+        tracking, sc_dir = load_skillcorner(match_id, raw_dir)
     md = tracking.metadata
     df = tracking.to_df()
 
@@ -347,6 +490,11 @@ def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, di
             if off is not None and on is not None and off.player_id in col and on.player_id in col:
                 if p_role[col[on.player_id]] == 0:
                     p_role[col[on.player_id]] = p_role[col[off.player_id]]
+    if source == "skillcorner":  # the position actually played (covers substitutes)
+        home_id = next(int(t.team_id) for t in md.teams if t.ground.name == "HOME")
+        sc_rows, sc_goals, sc_pos = skillcorner_events(sc_dir, match_id, team_index, home_id)
+        p_role = np.array([SKILLCORNER_POSITION_ROLE.get(sc_pos.get(p), r) for p, r in zip(player_ids, p_role)],
+                          dtype=np.int8)
     p_jersey = np.array([int(pinfo[p][2] or 0) for p in player_ids], dtype=np.int16)
 
     # ---- step 1: pitch-centred metres
@@ -356,6 +504,9 @@ def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, di
     ts = df["timestamp"].dt.total_seconds().to_numpy()  # seconds since the period started
     frame_id = df["frame_id"].to_numpy().astype(np.int64)
     F = len(df)
+    if source == "skillcorner":
+        det_players, det_ball = skillcorner_detected(sc_dir, match_id, frame_id, player_ids)
+        xy[~det_ball, -1] = np.nan  # extrapolated ball positions are never used
 
     # Goalkeeper per team and period: the provider's role, else the player whose mean x is
     # furthest from his team's (works for Metrica, which has no positions).
@@ -396,23 +547,30 @@ def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, di
     vel = np.full_like(xy, np.nan)
     for p in np.unique(period):
         m = np.where(period == p)[0]
-        vel[m] = central_diff(xy[m], 1.0 / RAW_HZ, max_speed)
+        vel[m] = vel_fn(xy[m], 1.0 / raw_hz, max_speed)
     state = df["ball_state"].astype(str).str.lower()
     if state.str.contains("alive").any():
         alive = state.str.contains("alive").to_numpy()
     else:  # Metrica: no ball state; the ball is untracked while out of play
         alive = ~np.isnan(xy[:, -1]).any(axis=-1)
+    if source == "skillcorner":  # kloppy skips frames with no period: never bridge such a gap
+        alive &= np.r_[True, np.diff(frame_id) == 1]
 
     # ---- physical load at 25 Hz (cumulative over the match)
     tracked = ~np.isnan(xy[:, :P, 0])
     step = np.zeros((F, P))
     for p in np.unique(period):
         m = np.where(period == p)[0]
-        step[m[1:]] = np.nan_to_num(np.linalg.norm(clean_steps(xy[m, :P], 1.0 / RAW_HZ, max_speed[:P]), axis=-1))
+        step[m[1:]] = np.nan_to_num(np.linalg.norm(clean_steps(xy[m, :P], 1.0 / raw_hz, max_speed[:P]), axis=-1))
     speed = np.nan_to_num(np.linalg.norm(vel[:, :P], axis=-1))
-    minutes = np.cumsum(tracked, axis=0) / RAW_HZ / 60.0
+    minutes = np.cumsum(tracked, axis=0) / raw_hz / 60.0
     distance = np.cumsum(step, axis=0)
     hsr = np.cumsum(step * (speed > HSR_SPEED), axis=0)
+    if source == "skillcorner":
+        # Off-camera players are extrapolated, so distance and high-speed running would be
+        # invented: store NaN, which the loader maps to the training mean (0 after scaling).
+        distance[:] = np.nan
+        hsr[:] = np.nan
 
     # ---- possession (0 home, 1 away, -1 unknown) and events
     if source == "dfl":
@@ -430,6 +588,19 @@ def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, di
         event_info = {"n_events": len(events_ds.events), "n_passes": sum(r[2] in (1, 2) for r in rows),
                       "n_shots": sum(r[2] == EV["shot"] for r in rows),
                       "event_offset_s": offsets, "passer_ball_median_m": quality}
+    elif source == "skillcorner":
+        sc_team = {str(k): v for k, v in team_index.items()}
+        owner = np.array([sc_team.get(str(int(v)), -1) if v == v else -1
+                          for v in df["ball_owning_team_id"]], dtype=np.int8)
+        possession = np.where(alive, owner, -1).astype(np.int8)
+        ev_frame = np.clip(np.searchsorted(frame_id, [r[0] for r in sc_rows]), 0, F - 1)
+        ev = [(fi, r[1], r[2], -1) for fi, r in zip(ev_frame, sc_rows)]
+        goal_frames = np.clip(np.searchsorted(frame_id, [g[0] for g in sc_goals]), 0, F - 1)
+        ev += [(fi, -1, -1, g[1]) for fi, g in zip(goal_frames, sc_goals)]  # kind -1: score only
+        event_info = {"n_events": len(sc_rows), "n_passes": sum(r[1] in (1, 2) for r in sc_rows),
+                      "n_shots": sum(r[1] == EV["shot"] for r in sc_rows), "event_offset_s": 0.0,
+                      "player_detected_share": round(float(det_players[alive][tracked[alive]].mean()), 3),
+                      "ball_detected_share_in_play": round(float(det_ball[alive].mean()), 3)}
     else:
         rows = metrica_events(events_path, team_index)
         ev_frame = np.clip(np.searchsorted(frame_id, [r[1] for r in rows]), 0, F - 1)
@@ -442,9 +613,10 @@ def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, di
         event_info = {"n_events": len(rows), "n_passes": sum(r[2] in (1, 2) for r in rows),
                       "n_shots": sum(r[2] == EV["shot"] for r in rows), "event_offset_s": 0.0}
     ev.sort(key=lambda r: r[0])
-    ev_f = np.array([r[0] for r in ev], dtype=np.int64)
-    ev_kind = np.array([r[1] for r in ev], dtype=np.int8)
-    ev_team = np.array([r[2] for r in ev], dtype=np.int8)
+    on_ball = [r for r in ev if r[1] >= 0]  # SkillCorner goal rows (kind -1) only move the score
+    ev_f = np.array([r[0] for r in on_ball], dtype=np.int64)
+    ev_kind = np.array([r[1] for r in on_ball], dtype=np.int8)
+    ev_team = np.array([r[2] for r in on_ball], dtype=np.int8)
 
     # ---- step 4: context per 25 Hz frame
     clock = (period.astype(float) - 1) * 45.0 + ts / 60.0
@@ -460,23 +632,23 @@ def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, di
         for j in range(1, len(idx)):
             if known[j] >= 0 and known[j - 1] >= 0 and known[j] != known[j - 1]:
                 last_change = j
-            since_change[idx[j]] = (j - last_change) / RAW_HZ
+            since_change[idx[j]] = (j - last_change) / raw_hz
     j = np.searchsorted(ev_f, np.arange(F), side="right") - 1
     same_period = (j >= 0) & (period[np.clip(ev_f[np.clip(j, 0, None)], 0, F - 1)] == period)
     last_event = np.where(same_period, ev_kind[np.clip(j, 0, None)], 0).astype(np.int8)
     last_event_team = np.where(same_period, ev_team[np.clip(j, 0, None)], -1).astype(np.int8)
 
     # ---- step 3 + 5: ball-in-play sequences, slots, windows, phase labels
-    win_len = WIN * STEP
+    win_len = WIN * step5
     out = {k: [] for k in ["pos", "vel", "load", "possession", "clock", "period", "score", "since_change",
                            "last_event", "last_event_team", "frame_id"]}
     seg_slots, seg_roles, seg_gk, seg_start5 = [], [], [], []
     win = {k: [] for k in ["frame", "seg", "seq", "k", "transition", "poss", "time"]}
     n_frames5, seq_id, n_alive = 0, -1, int(alive.sum())
     for s, e in segments(alive, period):
-        starts = list(range(s, e - win_len + 1, STRIDE * STEP))
+        starts = list(range(s, e - win_len + 1, STRIDE * step5))
         valid_starts = [w0 for w0 in starts
-                        if not np.isnan(xy[np.arange(w0, w0 + win_len, STEP), -1]).any()]
+                        if not np.isnan(xy[np.arange(w0, w0 + win_len, step5), -1]).any()]
         if not valid_starts:
             continue
         # slots: the players of each team present in this sequence, ordered by role then jersey
@@ -490,16 +662,20 @@ def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, di
             slots += cand + [-1] * (N_PER_TEAM - len(cand))
         slots = np.array(slots)
         cols = np.concatenate([np.where(slots >= 0, slots, P), [P]])  # P = ball column
-        frames = np.arange(s, e, STEP)
+        frames = np.arange(s, e, step5)
         sub = xy[frames][:, cols]
         sub[:, :2 * N_PER_TEAM][:, slots < 0] = np.nan  # empty slots (e.g. after a red card)
-        vsub = central_diff(xy[s:e], 1.0 / RAW_HZ, max_speed)[frames - s][:, cols]
+        vsub = vel_fn(xy[s:e], 1.0 / raw_hz, max_speed)[frames - s][:, cols]
         vsub[:, :2 * N_PER_TEAM][:, slots < 0] = np.nan
         load = np.stack([minutes, distance, hsr], axis=-1)[frames][:, np.where(slots >= 0, slots, 0)]
         load[:, slots < 0] = 0
         out["pos"].append(sub.astype(np.float32))
         out["vel"].append(vsub.astype(np.float32))
         out["load"].append(load.astype(np.float32))
+        if source == "skillcorner":  # measured (True) vs extrapolated (False), same layout as pos
+            dsub = np.concatenate([det_players, det_ball[:, None]], axis=1)[frames][:, cols]
+            dsub[:, :2 * N_PER_TEAM][:, slots < 0] = False
+            out.setdefault("detected", []).append(dsub)
         for k, arr in [("possession", possession), ("clock", clock), ("period", period), ("score", score),
                        ("since_change", since_change), ("last_event", last_event),
                        ("last_event_team", last_event_team), ("frame_id", frame_id)]:
@@ -511,16 +687,16 @@ def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, di
         seg_start5.append(n_frames5)
         prev_k = None
         for w0 in valid_starts:
-            k = (w0 - s) // (STRIDE * STEP)
+            k = (w0 - s) // (STRIDE * step5)
             if prev_k is None or k != prev_k + 1:
                 seq_id += 1  # a skipped window (untracked ball) breaks carry-over
             prev_k = k
-            last_obs = w0 + (T_OBS - 1) * STEP
-            span = possession[last_obs - RAW_HZ: w0 + win_len]
+            last_obs = w0 + (T_OBS - 1) * step5
+            span = possession[last_obs - raw_hz: w0 + win_len]
             span = span[span >= 0]
             obs_poss = possession[w0: last_obs + 1]
             obs_poss = obs_poss[obs_poss >= 0]
-            win["frame"].append(n_frames5 + (w0 - s) // STEP)
+            win["frame"].append(n_frames5 + (w0 - s) // step5)
             win["seg"].append(seg)
             win["seq"].append(seq_id)
             win["k"].append(k)
@@ -574,10 +750,13 @@ def process_match(source: str, match_id, raw_dir: Path | None) -> tuple[dict, di
 
 
 # --------------------------------------------------------------------------- normalization
-def normalization_stats(processed: Path) -> dict:
-    """Mean/std of load and context features over the training matches (proposal step 6)."""
+def normalization_stats(processed: Path, splits: dict = SPLITS, version: int = 1) -> dict:
+    """Mean/std of load and context features over the training matches (proposal step 6).
+
+    Version 2 ignores NaN load (SkillCorner distance and high-speed running are not stored).
+    """
     loads, ctx = [], []
-    for key in SPLITS["train"]:
+    for key in splits["train"]:
         a = np.load(processed / f"{key}.npz")
         players = ~np.isnan(a["pos"][:, :2 * N_PER_TEAM, 0])
         loads.append(a["load"][players])
@@ -586,6 +765,11 @@ def normalization_stats(processed: Path) -> dict:
         gd = (a["score"][f, 0].astype(int) - a["score"][f, 1]) * np.where(poss == 0, 1, -1)
         ctx.append(np.stack([a["clock"][f], gd, a["since_change"][f]], axis=-1))
     loads, ctx = np.concatenate(loads), np.concatenate(ctx)
+    if version >= 2:
+        return {
+            "load_mean": np.nanmean(loads, 0).tolist(), "load_std": np.nanstd(loads, 0).tolist(),
+            "context_mean": ctx.mean(0).tolist(), "context_std": np.maximum(ctx.std(0), 1e-6).tolist(),
+        }
     return {
         "load_mean": loads.mean(0).tolist(), "load_std": loads.std(0).tolist(),
         "context_mean": ctx.mean(0).tolist(), "context_std": np.maximum(ctx.std(0), 1e-6).tolist(),
@@ -594,16 +778,24 @@ def normalization_stats(processed: Path) -> dict:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, default=Path("processed"))
+    ap.add_argument("--out", type=Path, default=None,
+                    help="default: processed (version 1), ../../dataset-expansion/v2 (version 2)")
+    ap.add_argument("--version", type=int, default=1, choices=[1, 2],
+                    help="1: the original data (unchanged). 2: past-only velocities + SkillCorner (training only)")
     ap.add_argument("--raw-dir", type=Path, default=None,
                     help="folder with already-downloaded raw files, e.g. ~/kloppy_cache")
     ap.add_argument("--only", nargs="*", default=None, help="subset, e.g. dfl_J03WMX metrica_1")
     ap.add_argument("--force", action="store_true", help="reprocess matches that already exist")
     args = ap.parse_args()
     raw_dir = args.raw_dir.expanduser() if args.raw_dir else None
+    if args.out is None:
+        args.out = Path("processed") if args.version == 1 else Path(__file__).resolve().parents[2] / "dataset-expansion" / "v2"
     args.out.mkdir(parents=True, exist_ok=True)
+    splits = SPLITS if args.version == 1 else SPLITS_V2
 
     jobs = [("dfl", m) for m in DFL_MATCHES] + [("metrica", g) for g in METRICA_MATCHES]
+    if args.version >= 2:
+        jobs += [("skillcorner", m) for m in SKILLCORNER_MATCHES]
     infos = {}
     info_path = args.out / "matches.json"
     if info_path.exists():
@@ -616,28 +808,31 @@ def main():
             print(f"{key}: already processed")
             continue
         print(f"{key}: processing ...", flush=True)
-        arrays, info = process_match(source, match_id, raw_dir)
+        arrays, info = process_match(source, match_id, raw_dir, version=args.version)
         np.savez_compressed(args.out / f"{key}.npz", **arrays)
         infos[key] = info
         info_path.write_text(json.dumps(infos, indent=2, default=_json_default))
         print(f"  {info['windows']} windows ({info['transition_windows']} transitions), "
               f"{info['ball_in_play_frames']} ball-in-play frames, {info['seconds']} s", flush=True)
 
-    missing = [k for k in SPLITS["train"] if not (args.out / f"{k}.npz").exists()]
+    missing = [k for k in splits["train"] if not (args.out / f"{k}.npz").exists()]
     if missing:
         print(f"Training matches missing ({missing}); meta.json not written.")
         return
     meta = {
-        "version": 1,
+        "version": args.version,
         "raw_hz": RAW_HZ, "hz": HZ, "t_obs": T_OBS, "t_pred": T_PRED, "stride_s": STRIDE / HZ,
         "n_agents": N_AGENTS, "slots": {"home": [0, N_PER_TEAM - 1], "away": [N_PER_TEAM, 2 * N_PER_TEAM - 1],
                                         "ball": BALL},
         "position_scale_m": [52.5, 34.0], "velocity_scale_mps": 10.0, "hsr_speed_mps": HSR_SPEED,
         "max_speed_mps": {"player": MAX_SPEED_PLAYER, "ball": MAX_SPEED_BALL},
-        "splits": SPLITS, "roles": ROLES, "event_types": EVENT_TYPES,
+        "splits": splits, "roles": ROLES, "event_types": EVENT_TYPES,
         "node_features": NODE_FEATURES, "context_features": CONTEXT_FEATURES,
-        "norm": normalization_stats(args.out),
+        "norm": normalization_stats(args.out, splits, args.version),
     }
+    if args.version >= 2:
+        meta["velocity"] = "backward difference over the last 0.08 s (25 Hz) or 0.1 s (10 Hz); never uses future positions"
+        meta["raw_hz_by_source"] = {"dfl": RAW_HZ, "metrica": RAW_HZ, "skillcorner": SKILLCORNER_HZ}
     (args.out / "meta.json").write_text(json.dumps(meta, indent=2))
     print(f"Wrote {args.out / 'meta.json'}")
 
