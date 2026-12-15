@@ -39,6 +39,7 @@ STEP = 5                      # keep every 5th frame -> 5 Hz
 HZ = RAW_HZ // STEP
 T_OBS, T_PRED = 20, 20        # 4 s observed, 4 s forecast at 5 Hz
 WIN = T_OBS + T_PRED
+T_OBS_BY_VERSION = {1: 20, 2: 20, 3: 50}   # version 3: 10 s observed (everything else as version 2)
 STRIDE = 5                    # 1 s between window starts, in 5 Hz steps
 N_PER_TEAM = 11
 N_AGENTS = 2 * N_PER_TEAM + 1  # slots 0-10 home, 11-21 away, 22 ball
@@ -277,7 +278,7 @@ def skillcorner_detected(d: Path, match_id, frame_id: np.ndarray, player_ids: li
     """is_detected per frame for players (F, P) and ball (F,), aligned to kloppy's frame ids.
 
     SkillCorner fills off-camera players and the ball with extrapolated positions; only
-    detected positions may be used as targets (dataset-expansion/plan.md, constraint 4).
+    detected positions may be used as targets.
     """
     col = {p: i for i, p in enumerate(player_ids)}
     row = {int(f): i for i, f in enumerate(frame_id)}
@@ -639,7 +640,8 @@ def process_match(source: str, match_id, raw_dir: Path | None, version: int = 1)
     last_event_team = np.where(same_period, ev_team[np.clip(j, 0, None)], -1).astype(np.int8)
 
     # ---- step 3 + 5: ball-in-play sequences, slots, windows, phase labels
-    win_len = WIN * step5
+    t_obs = T_OBS_BY_VERSION[version]
+    win_len = (t_obs + T_PRED) * step5
     out = {k: [] for k in ["pos", "vel", "load", "possession", "clock", "period", "score", "since_change",
                            "last_event", "last_event_team", "frame_id"]}
     seg_slots, seg_roles, seg_gk, seg_start5 = [], [], [], []
@@ -691,7 +693,7 @@ def process_match(source: str, match_id, raw_dir: Path | None, version: int = 1)
             if prev_k is None or k != prev_k + 1:
                 seq_id += 1  # a skipped window (untracked ball) breaks carry-over
             prev_k = k
-            last_obs = w0 + (T_OBS - 1) * step5
+            last_obs = w0 + (t_obs - 1) * step5
             span = possession[last_obs - raw_hz: w0 + win_len]
             span = span[span >= 0]
             obs_poss = possession[w0: last_obs + 1]
@@ -760,7 +762,7 @@ def normalization_stats(processed: Path, splits: dict = SPLITS, version: int = 1
         a = np.load(processed / f"{key}.npz")
         players = ~np.isnan(a["pos"][:, :2 * N_PER_TEAM, 0])
         loads.append(a["load"][players])
-        f = a["win_frame"] + T_OBS - 1
+        f = a["win_frame"] + T_OBS_BY_VERSION[version] - 1
         poss = np.where(a["win_poss"] >= 0, a["win_poss"], 0)
         gd = (a["score"][f, 0].astype(int) - a["score"][f, 1]) * np.where(poss == 0, 1, -1)
         ctx.append(np.stack([a["clock"][f], gd, a["since_change"][f]], axis=-1))
@@ -780,8 +782,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=None,
                     help="default: processed (version 1), ../../dataset-expansion/v2 (version 2)")
-    ap.add_argument("--version", type=int, default=1, choices=[1, 2],
-                    help="1: the original data (unchanged). 2: past-only velocities + SkillCorner (training only)")
+    ap.add_argument("--version", type=int, default=1, choices=[1, 2, 3],
+                    help="1: the original data (unchanged). 2: past-only velocities + SkillCorner (training only). "
+                         "3: version 2 with 10 s of observed history (50 steps) instead of 4 s")
     ap.add_argument("--raw-dir", type=Path, default=None,
                     help="folder with already-downloaded raw files, e.g. ~/kloppy_cache")
     ap.add_argument("--only", nargs="*", default=None, help="subset, e.g. dfl_J03WMX metrica_1")
@@ -789,7 +792,8 @@ def main():
     args = ap.parse_args()
     raw_dir = args.raw_dir.expanduser() if args.raw_dir else None
     if args.out is None:
-        args.out = Path("processed") if args.version == 1 else Path(__file__).resolve().parents[2] / "dataset-expansion" / "v2"
+        args.out = (Path("processed") if args.version == 1 else
+                    Path(__file__).resolve().parents[2] / "dataset-expansion" / f"v{args.version}")
     args.out.mkdir(parents=True, exist_ok=True)
     splits = SPLITS if args.version == 1 else SPLITS_V2
 
@@ -821,7 +825,7 @@ def main():
         return
     meta = {
         "version": args.version,
-        "raw_hz": RAW_HZ, "hz": HZ, "t_obs": T_OBS, "t_pred": T_PRED, "stride_s": STRIDE / HZ,
+        "raw_hz": RAW_HZ, "hz": HZ, "t_obs": T_OBS_BY_VERSION[args.version], "t_pred": T_PRED, "stride_s": STRIDE / HZ,
         "n_agents": N_AGENTS, "slots": {"home": [0, N_PER_TEAM - 1], "away": [N_PER_TEAM, 2 * N_PER_TEAM - 1],
                                         "ball": BALL},
         "position_scale_m": [52.5, 34.0], "velocity_scale_mps": 10.0, "hsr_speed_mps": HSR_SPEED,

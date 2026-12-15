@@ -1,0 +1,1165 @@
+{
+  "dfl_J03WMX": {
+    "source": "dfl",
+    "match": "J03WMX",
+    "teams": {
+      "0": "1. FC K\u00f6ln",
+      "1": "FC Bayern M\u00fcnchen"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 85369,
+    "windows": 2255,
+    "transition_windows": 791,
+    "sequences": 64,
+    "frames_5hz": 15614,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      1,
+      2
+    ],
+    "score_metadata": [
+      1,
+      2
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1789,
+    "n_passes": 984,
+    "n_shots": 21,
+    "event_offset_s": {
+      "1": -1.04,
+      "2": -0.68
+    },
+    "passer_ball_median_m": {
+      "1": 1.65,
+      "2": 2.59
+    },
+    "seconds": 134.9
+  },
+  "dfl_J03WN1": {
+    "source": "dfl",
+    "match": "J03WN1",
+    "teams": {
+      "0": "VfL Bochum 1848",
+      "1": "Bayer 04 Leverkusen"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 68377,
+    "windows": 1597,
+    "transition_windows": 694,
+    "sequences": 61,
+    "frames_5hz": 12129,
+    "players_tracked": 29,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      3,
+      0
+    ],
+    "score_metadata": [
+      3,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1429,
+    "n_passes": 728,
+    "n_shots": 21,
+    "event_offset_s": {
+      "1": 0.52,
+      "2": 0.28
+    },
+    "passer_ball_median_m": {
+      "1": 1.66,
+      "2": 1.87
+    },
+    "seconds": 95.3
+  },
+  "dfl_J03WOH": {
+    "source": "dfl",
+    "match": "J03WOH",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "SSV Jahn Regensburg"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 71945,
+    "windows": 1754,
+    "transition_windows": 683,
+    "sequences": 64,
+    "frames_5hz": 13095,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      4,
+      0
+    ],
+    "score_metadata": [
+      4,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1446,
+    "n_passes": 764,
+    "n_shots": 27,
+    "event_offset_s": {
+      "1": -0.24,
+      "2": 1.2
+    },
+    "passer_ball_median_m": {
+      "1": 2.51,
+      "2": 2.6
+    },
+    "seconds": 125.3
+  },
+  "dfl_J03WOY": {
+    "source": "dfl",
+    "match": "J03WOY",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "F.C. Hansa Rostock"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 76286,
+    "windows": 1825,
+    "transition_windows": 651,
+    "sequences": 63,
+    "frames_5hz": 13374,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      3,
+      1
+    ],
+    "score_metadata": [
+      3,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1562,
+    "n_passes": 867,
+    "n_shots": 22,
+    "event_offset_s": {
+      "1": 0.8,
+      "2": 0.2
+    },
+    "passer_ball_median_m": {
+      "1": 2.15,
+      "2": 1.99
+    },
+    "seconds": 110.6
+  },
+  "dfl_J03WPY": {
+    "source": "dfl",
+    "match": "J03WPY",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "1. FC N\u00fcrnberg"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 81460,
+    "windows": 2127,
+    "transition_windows": 675,
+    "sequences": 66,
+    "frames_5hz": 15103,
+    "players_tracked": 31,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      0,
+      1
+    ],
+    "score_metadata": [
+      0,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1572,
+    "n_passes": 891,
+    "n_shots": 26,
+    "event_offset_s": {
+      "1": -0.64,
+      "2": -1.12
+    },
+    "passer_ball_median_m": {
+      "1": 2.43,
+      "2": 2.98
+    },
+    "seconds": 134.2
+  },
+  "dfl_J03WQQ": {
+    "source": "dfl",
+    "match": "J03WQQ",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "FC St. Pauli"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 84352,
+    "windows": 2262,
+    "transition_windows": 721,
+    "sequences": 58,
+    "frames_5hz": 15263,
+    "players_tracked": 31,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      1,
+      0
+    ],
+    "score_metadata": [
+      1,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1658,
+    "n_passes": 925,
+    "n_shots": 27,
+    "event_offset_s": {
+      "1": 0.24,
+      "2": -0.28
+    },
+    "passer_ball_median_m": {
+      "1": 1.63,
+      "2": 2.26
+    },
+    "seconds": 230.3
+  },
+  "dfl_J03WR9": {
+    "source": "dfl",
+    "match": "J03WR9",
+    "teams": {
+      "0": "Fortuna D\u00fcsseldorf",
+      "1": "1. FC Kaiserslautern"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 85316,
+    "windows": 2361,
+    "transition_windows": 604,
+    "sequences": 65,
+    "frames_5hz": 16228,
+    "players_tracked": 31,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      1,
+      2
+    ],
+    "score_metadata": [
+      1,
+      2
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1508,
+    "n_passes": 903,
+    "n_shots": 27,
+    "event_offset_s": {
+      "1": 0.2,
+      "2": -1.2
+    },
+    "passer_ball_median_m": {
+      "1": 2.29,
+      "2": 3.22
+    },
+    "seconds": 127.0
+  },
+  "metrica_1": {
+    "source": "metrica",
+    "match": "1",
+    "teams": {
+      "0": "Home",
+      "1": "Away"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 88251,
+    "windows": 1993,
+    "transition_windows": 432,
+    "sequences": 83,
+    "frames_5hz": 15583,
+    "players_tracked": 28,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      3,
+      0
+    ],
+    "score_metadata": null,
+    "unknown_role_players": 28,
+    "n_events": 1745,
+    "n_passes": 876,
+    "n_shots": 24,
+    "event_offset_s": 0.0,
+    "seconds": 86.9
+  },
+  "metrica_2": {
+    "source": "metrica",
+    "match": "2",
+    "teams": {
+      "0": "Home",
+      "1": "Away"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 83272,
+    "windows": 1729,
+    "transition_windows": 326,
+    "sequences": 80,
+    "frames_5hz": 14044,
+    "players_tracked": 26,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      3,
+      2
+    ],
+    "score_metadata": null,
+    "unknown_role_players": 26,
+    "n_events": 1935,
+    "n_passes": 1044,
+    "n_shots": 24,
+    "event_offset_s": 0.0,
+    "seconds": 81.3
+  },
+  "metrica_3": {
+    "source": "metrica",
+    "match": "3",
+    "teams": {
+      "0": "Team A",
+      "1": "Team B"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 97436,
+    "windows": 2263,
+    "transition_windows": 449,
+    "sequences": 93,
+    "frames_5hz": 17633,
+    "players_tracked": 35,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      0,
+      2
+    ],
+    "score_metadata": [
+      0,
+      2
+    ],
+    "unknown_role_players": 33,
+    "n_events": 3620,
+    "n_passes": 1211,
+    "n_shots": 20,
+    "event_offset_s": 0.0,
+    "seconds": 92.1
+  },
+  "skillcorner_1874553": {
+    "source": "skillcorner",
+    "match": "1874553",
+    "teams": {
+      "0": "Brisbane Roar FC",
+      "1": "Adelaide United Football Club"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 32901,
+    "windows": 1764,
+    "transition_windows": 469,
+    "sequences": 69,
+    "frames_5hz": 14868,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      2,
+      3
+    ],
+    "score_metadata": [
+      2,
+      3
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1834,
+    "n_passes": 806,
+    "n_shots": 11,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.649,
+    "ball_detected_share_in_play": 0.937,
+    "seconds": 13.2
+  },
+  "skillcorner_1886347": {
+    "source": "skillcorner",
+    "match": "1886347",
+    "teams": {
+      "0": "Auckland FC",
+      "1": "Newcastle United Jets FC"
+    },
+    "pitch": [
+      104.0,
+      68.0
+    ],
+    "ball_in_play_frames": 32100,
+    "windows": 1586,
+    "transition_windows": 418,
+    "sequences": 74,
+    "frames_5hz": 14443,
+    "players_tracked": 29,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      2,
+      0
+    ],
+    "score_metadata": [
+      2,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1945,
+    "n_passes": 819,
+    "n_shots": 14,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.656,
+    "ball_detected_share_in_play": 0.933,
+    "seconds": 9.7
+  },
+  "skillcorner_1899585": {
+    "source": "skillcorner",
+    "match": "1899585",
+    "teams": {
+      "0": "Auckland FC",
+      "1": "Wellington Phoenix FC"
+    },
+    "pitch": [
+      104.0,
+      68.0
+    ],
+    "ball_in_play_frames": 29576,
+    "windows": 1127,
+    "transition_windows": 316,
+    "sequences": 70,
+    "frames_5hz": 12347,
+    "players_tracked": 30,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      1,
+      1
+    ],
+    "score_metadata": [
+      2,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1829,
+    "n_passes": 712,
+    "n_shots": 15,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.631,
+    "ball_detected_share_in_play": 0.904,
+    "seconds": 9.7
+  },
+  "skillcorner_1925299": {
+    "source": "skillcorner",
+    "match": "1925299",
+    "teams": {
+      "0": "Brisbane Roar FC",
+      "1": "Perth Glory Football Club"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 35589,
+    "windows": 1841,
+    "transition_windows": 462,
+    "sequences": 74,
+    "frames_5hz": 16116,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      0,
+      1
+    ],
+    "score_metadata": [
+      0,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1987,
+    "n_passes": 889,
+    "n_shots": 14,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.625,
+    "ball_detected_share_in_play": 0.924,
+    "seconds": 10.6
+  },
+  "skillcorner_1927964": {
+    "source": "skillcorner",
+    "match": "1927964",
+    "teams": {
+      "0": "Western Sydney Wanderers FC",
+      "1": "Wellington Phoenix FC"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 37397,
+    "windows": 2176,
+    "transition_windows": 466,
+    "sequences": 77,
+    "frames_5hz": 17688,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      4,
+      1
+    ],
+    "score_metadata": [
+      4,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 2047,
+    "n_passes": 982,
+    "n_shots": 17,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.67,
+    "ball_detected_share_in_play": 0.932,
+    "seconds": 10.6
+  },
+  "skillcorner_1953632": {
+    "source": "skillcorner",
+    "match": "1953632",
+    "teams": {
+      "0": "Central Coast Mariners Football Club",
+      "1": "Melbourne City FC"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 33358,
+    "windows": 1607,
+    "transition_windows": 405,
+    "sequences": 68,
+    "frames_5hz": 14870,
+    "players_tracked": 30,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      1,
+      1
+    ],
+    "score_metadata": [
+      1,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1749,
+    "n_passes": 831,
+    "n_shots": 9,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.702,
+    "ball_detected_share_in_play": 0.9,
+    "seconds": 10.0
+  },
+  "skillcorner_1959846": {
+    "source": "skillcorner",
+    "match": "1959846",
+    "teams": {
+      "0": "Melbourne Victory Football Club",
+      "1": "Western United"
+    },
+    "pitch": [
+      106.0,
+      68.0
+    ],
+    "ball_in_play_frames": 31073,
+    "windows": 1532,
+    "transition_windows": 450,
+    "sequences": 67,
+    "frames_5hz": 13611,
+    "players_tracked": 30,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      3,
+      4
+    ],
+    "score_metadata": [
+      3,
+      4
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1814,
+    "n_passes": 782,
+    "n_shots": 23,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.641,
+    "ball_detected_share_in_play": 0.936,
+    "seconds": 9.9
+  },
+  "skillcorner_1986691": {
+    "source": "skillcorner",
+    "match": "1986691",
+    "teams": {
+      "0": "Western Sydney Wanderers FC",
+      "1": "Auckland FC"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 32060,
+    "windows": 1524,
+    "transition_windows": 392,
+    "sequences": 69,
+    "frames_5hz": 14508,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      0,
+      1
+    ],
+    "score_metadata": [
+      0,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1719,
+    "n_passes": 738,
+    "n_shots": 19,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.666,
+    "ball_detected_share_in_play": 0.888,
+    "seconds": 10.0
+  },
+  "skillcorner_1996436": {
+    "source": "skillcorner",
+    "match": "1996436",
+    "teams": {
+      "0": "Auckland FC",
+      "1": "Macarthur FC"
+    },
+    "pitch": [
+      104.0,
+      68.0
+    ],
+    "ball_in_play_frames": 27576,
+    "windows": 1156,
+    "transition_windows": 354,
+    "sequences": 64,
+    "frames_5hz": 11525,
+    "players_tracked": 31,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      2,
+      1
+    ],
+    "score_metadata": [
+      2,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1540,
+    "n_passes": 626,
+    "n_shots": 14,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.665,
+    "ball_detected_share_in_play": 0.939,
+    "seconds": 9.5
+  },
+  "skillcorner_1996435": {
+    "source": "skillcorner",
+    "match": "1996435",
+    "teams": {
+      "0": "Sydney Football Club",
+      "1": "Adelaide United Football Club"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 32590,
+    "windows": 1472,
+    "transition_windows": 498,
+    "sequences": 74,
+    "frames_5hz": 14874,
+    "players_tracked": 30,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      4,
+      1
+    ],
+    "score_metadata": [
+      4,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 2025,
+    "n_passes": 855,
+    "n_shots": 15,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.731,
+    "ball_detected_share_in_play": 0.91,
+    "seconds": 10.3
+  },
+  "skillcorner_2006229": {
+    "source": "skillcorner",
+    "match": "2006229",
+    "teams": {
+      "0": "Melbourne City FC",
+      "1": "Macarthur FC"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 32452,
+    "windows": 1646,
+    "transition_windows": 471,
+    "sequences": 68,
+    "frames_5hz": 14462,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      2,
+      0
+    ],
+    "score_metadata": [
+      2,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1902,
+    "n_passes": 837,
+    "n_shots": 9,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.72,
+    "ball_detected_share_in_play": 0.934,
+    "seconds": 9.7
+  },
+  "skillcorner_2006363": {
+    "source": "skillcorner",
+    "match": "2006363",
+    "teams": {
+      "0": "Melbourne Victory Football Club",
+      "1": "Central Coast Mariners Football Club"
+    },
+    "pitch": [
+      106.0,
+      68.0
+    ],
+    "ball_in_play_frames": 32853,
+    "windows": 1737,
+    "transition_windows": 601,
+    "sequences": 65,
+    "frames_5hz": 14709,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      3,
+      0
+    ],
+    "score_metadata": [
+      3,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1904,
+    "n_passes": 819,
+    "n_shots": 12,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.58,
+    "ball_detected_share_in_play": 0.933,
+    "seconds": 10.7
+  },
+  "skillcorner_2007448": {
+    "source": "skillcorner",
+    "match": "2007448",
+    "teams": {
+      "0": "Perth Glory Football Club",
+      "1": "Brisbane Roar FC"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 29675,
+    "windows": 1512,
+    "transition_windows": 445,
+    "sequences": 66,
+    "frames_5hz": 13127,
+    "players_tracked": 29,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      1,
+      3
+    ],
+    "score_metadata": [
+      1,
+      3
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1646,
+    "n_passes": 734,
+    "n_shots": 12,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.609,
+    "ball_detected_share_in_play": 0.936,
+    "seconds": 9.6
+  },
+  "skillcorner_2007721": {
+    "source": "skillcorner",
+    "match": "2007721",
+    "teams": {
+      "0": "Auckland FC",
+      "1": "Central Coast Mariners Football Club"
+    },
+    "pitch": [
+      104.0,
+      68.0
+    ],
+    "ball_in_play_frames": 34069,
+    "windows": 1729,
+    "transition_windows": 458,
+    "sequences": 78,
+    "frames_5hz": 15459,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      2,
+      2
+    ],
+    "score_metadata": [
+      2,
+      2
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1764,
+    "n_passes": 806,
+    "n_shots": 11,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.685,
+    "ball_detected_share_in_play": 0.927,
+    "seconds": 9.9
+  },
+  "skillcorner_2010085": {
+    "source": "skillcorner",
+    "match": "2010085",
+    "teams": {
+      "0": "Melbourne City FC",
+      "1": "Central Coast Mariners Football Club"
+    },
+    "pitch": [
+      106.0,
+      68.0
+    ],
+    "ball_in_play_frames": 32971,
+    "windows": 1759,
+    "transition_windows": 480,
+    "sequences": 67,
+    "frames_5hz": 14603,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      1,
+      0
+    ],
+    "score_metadata": [
+      1,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1741,
+    "n_passes": 806,
+    "n_shots": 8,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.599,
+    "ball_detected_share_in_play": 0.936,
+    "seconds": 10.2
+  },
+  "skillcorner_2011166": {
+    "source": "skillcorner",
+    "match": "2011166",
+    "teams": {
+      "0": "Wellington Phoenix FC",
+      "1": "Melbourne Victory Football Club"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 27657,
+    "windows": 1234,
+    "transition_windows": 415,
+    "sequences": 70,
+    "frames_5hz": 11869,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": true,
+      "2": false
+    },
+    "score_from_events": [
+      2,
+      3
+    ],
+    "score_metadata": [
+      2,
+      3
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1564,
+    "n_passes": 601,
+    "n_shots": 15,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.587,
+    "ball_detected_share_in_play": 0.938,
+    "seconds": 9.9
+  },
+  "skillcorner_2013725": {
+    "source": "skillcorner",
+    "match": "2013725",
+    "teams": {
+      "0": "Western United",
+      "1": "Sydney Football Club"
+    },
+    "pitch": [
+      106.0,
+      68.0
+    ],
+    "ball_in_play_frames": 31774,
+    "windows": 1395,
+    "transition_windows": 535,
+    "sequences": 79,
+    "frames_5hz": 13783,
+    "players_tracked": 30,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      1,
+      0
+    ],
+    "score_metadata": [
+      1,
+      0
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1835,
+    "n_passes": 737,
+    "n_shots": 10,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.614,
+    "ball_detected_share_in_play": 0.92,
+    "seconds": 10.5
+  },
+  "skillcorner_2015213": {
+    "source": "skillcorner",
+    "match": "2015213",
+    "teams": {
+      "0": "Western United",
+      "1": "Auckland FC"
+    },
+    "pitch": [
+      106.0,
+      68.0
+    ],
+    "ball_in_play_frames": 31348,
+    "windows": 1261,
+    "transition_windows": 435,
+    "sequences": 75,
+    "frames_5hz": 12791,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      4,
+      2
+    ],
+    "score_metadata": [
+      4,
+      2
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1747,
+    "n_passes": 709,
+    "n_shots": 13,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.612,
+    "ball_detected_share_in_play": 0.91,
+    "seconds": 11.2
+  },
+  "skillcorner_2016236": {
+    "source": "skillcorner",
+    "match": "2016236",
+    "teams": {
+      "0": "Western United",
+      "1": "Adelaide United Football Club"
+    },
+    "pitch": [
+      106.0,
+      68.0
+    ],
+    "ball_in_play_frames": 33133,
+    "windows": 1480,
+    "transition_windows": 487,
+    "sequences": 71,
+    "frames_5hz": 14688,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      3,
+      2
+    ],
+    "score_metadata": [
+      3,
+      2
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1861,
+    "n_passes": 794,
+    "n_shots": 18,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.54,
+    "ball_detected_share_in_play": 0.906,
+    "seconds": 11.0
+  },
+  "skillcorner_2017461": {
+    "source": "skillcorner",
+    "match": "2017461",
+    "teams": {
+      "0": "Melbourne Victory Football Club",
+      "1": "Auckland FC"
+    },
+    "pitch": [
+      105.0,
+      68.0
+    ],
+    "ball_in_play_frames": 28887,
+    "windows": 1372,
+    "transition_windows": 458,
+    "sequences": 65,
+    "frames_5hz": 12460,
+    "players_tracked": 32,
+    "home_rotated_by_period": {
+      "1": false,
+      "2": true
+    },
+    "score_from_events": [
+      0,
+      1
+    ],
+    "score_metadata": [
+      0,
+      1
+    ],
+    "unknown_role_players": 0,
+    "n_events": 1634,
+    "n_passes": 624,
+    "n_shots": 21,
+    "event_offset_s": 0.0,
+    "player_detected_share": 0.583,
+    "ball_detected_share_in_play": 0.921,
+    "seconds": 9.5
+  }
+}

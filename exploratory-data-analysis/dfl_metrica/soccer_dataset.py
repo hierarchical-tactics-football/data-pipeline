@@ -7,7 +7,8 @@
     batch = next(iter(loader))
     batch["x_obs"].shape   # torch.Size([64, 20, 23, 9])
 
-Every window is 8 s at 5 Hz: T_OBS = 20 observed steps, then T_PRED = 20 forecast steps.
+Every window is 8 s at 5 Hz: T_OBS = 20 observed steps, then T_PRED = 20 forecast steps
+(data version 3: 50 observed steps, 10 s; the dataset's `t_obs` / `t_pred` hold the values).
 Agents are always in 23 fixed slots: 0-10 home players, 11-21 away players, 22 ball.
 Slots stay the same for every window of one ball-in-play sequence, so carried-over agent
 states line up. Each item is a dict (B = batch, N = 23):
@@ -88,6 +89,9 @@ class SoccerWindows(Dataset):
         self.ctx_mean = np.array(norm["context_mean"], dtype=np.float32)
         self.ctx_std = np.array(norm["context_std"], dtype=np.float32)
         self.pos_scale = np.array(self.meta["position_scale_m"], dtype=np.float32)
+        # window lengths come from the data version (v1, v2: 20 + 20 steps; v3: 50 + 20)
+        self.t_obs = int(self.meta.get("t_obs", T_OBS))
+        self.t_pred = int(self.meta.get("t_pred", T_PRED))
         self.vel_scale = np.float32(self.meta["velocity_scale_mps"])
 
         self.data, index, seq_offset = [], [], 0
@@ -116,6 +120,7 @@ class SoccerWindows(Dataset):
 
     def get_numpy(self, i, flip_y=None):
         m, w, seq = (int(v) for v in self.index[i])
+        T_OBS, T_PRED = self.t_obs, self.t_pred
         a = self.data[m]
         f0 = int(a["win_frame"][w])
         pos = a["pos"][f0:f0 + T_OBS + T_PRED].copy()   # (40, N, 2) metres, home attacks +x
