@@ -1,3 +1,6 @@
 raw/
 __pycache__/
 *.pyc
+
+# processed data: rebuild with preprocess.py (see README)
+*.npz

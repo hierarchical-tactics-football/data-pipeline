@@ -1,6 +1,6 @@
-# Licence and terms check (plan step 2, 2026-12-06)
+# Licence and terms check (2026-12-06)
 
-These are the terms as read from public pages on 2026-12-06. Nothing has been downloaded or registered for yet. Re-check before acting.
+The terms of the candidate extra sources, as read from their public pages on 2026-12-06, before we downloaded anything. We used SkillCorner and not PFF.
 
 ## SkillCorner open data ([GitHub](https://github.com/SkillCorner/opendata))
 - **Licence:** MIT ("Copyright (c) 2020 SkillCorner"). MIT permits use, copying, modification and redistribution if the notice is kept. The text says "Software", so it doesn't explicitly address data, but it's the only licence given.
@@ -19,7 +19,7 @@ These are the terms as read from public pages on 2026-12-06. Nothing has been do
 - **Off-camera players:** kloppy's example shows NaN for some players, which suggests missing values rather than extrapolation. This is *unverified*, and no visibility flag is documented.
 - **Ball and possession:** `ball_x/y/z`, `ball_state` and `ball_owning_team_id` are in kloppy's output.
 - **Loader:** `kloppy.pff.load_tracking(meta_data=..., roster_meta_data=..., raw_data=..., coordinates="pff")`.
-- **Verdict:** **blocked on terms.** The user must read the terms shown at registration, or email PFF, before downloading. Until redistribution is confirmed, don't commit derived files. Keep a download script plus checksums instead.
+- **Verdict:** **blocked on terms.** We would have had to read the terms shown at registration, or email PFF, before downloading. Until redistribution is confirmed, don't commit derived files. Keep a download script plus checksums instead.
 
 ## Not needed
-DFL (CC-BY 4.0) and Metrica are already in use. StatsBomb 360, SoccerNet and SoccerTrack were ruled out in [plan.md](plan.md) on fit, not licence.
+DFL (CC-BY 4.0) and Metrica are already in use. StatsBomb 360, SoccerNet and SoccerTrack were ruled out on fit, not licence: StatsBomb 360 has only event freeze frames, and the others are short clips or a different level of play.

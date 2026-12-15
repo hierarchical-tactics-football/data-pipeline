@@ -4,10 +4,10 @@ This folder turns the open DFL and Metrica tracking data into 8 s windows (4 s o
 
 | File | What it does |
 |---|---|
-| `preprocess.py` | Raw data → `processed/*.npz` + `processed/meta.json`. Needs kloppy; run once. |
+| `preprocess.py` | Raw data → one `.npz` per match + `meta.json` (version 1 in `processed/`; `--version 2` and `3` in `../../dataset-expansion/v2`, `v3`). Needs kloppy; run once. |
 | `soccer_dataset.py` | `SoccerWindows` dataset, `make_loader`, `carry_over_batches`, `edge_features`. Needs only NumPy (+ PyTorch for tensors). |
 | `check_data.py` | Re-derives the proposal's EDA numbers from `processed/` and tests the loader. |
-| `processed/` | The output: one `.npz` per match (about 5 MB each), `meta.json`, `matches.json`. |
+| output | One `.npz` per match (about 5 MB each), `meta.json`, `matches.json`. The `.npz` files are not in git: build them with `preprocess.py`. |
 
 ## Quick start
 
@@ -31,7 +31,7 @@ To rebuild `processed/` from scratch (about 1 min per match):
 pip install -r requirements.txt
 python preprocess.py                            # downloads with kloppy
 python preprocess.py --raw-dir ~/kloppy_cache   # or reuse files kloppy already downloaded
-python check_data.py --eda ../eda_stats.json
+python check_data.py --processed processed       # interface checks and summary statistics
 ```
 
 ## Splits
@@ -121,4 +121,4 @@ The proposal leaves these details open, so they are written down here. Change th
 6. **Score.** Goals are counted from shot outcomes, with own goals credited to the other team. The final scores match the DFL match metadata.
 7. **Metrica pitch size.** Metrica doesn't publish pitch dimensions, so 105 × 68 m is assumed, as in the EDA.
 8. **Windows.** A window needs the ball tracked in all 40 steps (the same rule as the EDA). Players missing from some steps are masked, not dropped.
-9. **Velocities.** Following step 2, velocities are central differences at 25 Hz computed inside each ball-in-play sequence, so they never cross a stoppage (the ball is often moved for a restart). A frame-to-frame jump faster than 12.5 m/s for a player or 50 m/s for the ball is treated as a tracking glitch: that velocity falls back to the clean neighbouring step, and the jump doesn't count towards distance covered. Positions themselves are left untouched.
+9. **Velocities.** In version 1, following step 2 of the proposal, velocities are central differences at 25 Hz computed inside each ball-in-play sequence, so they never cross a stoppage (the ball is often moved for a restart). A frame-to-frame jump faster than 12.5 m/s for a player or 50 m/s for the ball is treated as a tracking glitch: that velocity falls back to the clean neighbouring step, and the jump doesn't count towards distance covered. Positions themselves are left untouched. Central differences use the position 40 ms after the last observed step, a small leak of the future into the inputs, so versions 2 and 3 use a backward difference over the past 80 ms (25 Hz) or 100 ms (10 Hz) instead.

@@ -23,7 +23,7 @@ def check(cond, msg):
         failures.append(msg)
 
 
-def cv_errors(a):
+def cv_errors(a, T_OBS=T_OBS, T_PRED=T_PRED):
     """Constant-velocity error per horizon step (as eda.py: velocity over the last 0.4 s)."""
     errs = {"player": [], "ball": []}
     for f0 in a["win_frame"]:
@@ -51,6 +51,9 @@ def main():
     infos = json.loads((args.processed / "matches.json").read_text())
     meta = json.loads((args.processed / "meta.json").read_text())
     eda = json.loads(args.eda.read_text()) if args.eda and args.eda.exists() else {}
+    T_OBS, T_PRED = meta.get("t_obs", 20), meta.get("t_pred", 20)
+    if T_OBS != 20:
+        eda = {}  # the proposal's EDA numbers are for 4 s windows
 
     print("Splits")
     seen = [k for keys in meta["splits"].values() for k in keys]
@@ -79,7 +82,7 @@ def main():
             check(info["unknown_role_players"] == 0, f"{key} every tracked player has a role")
             q = [v for v in info["passer_ball_median_m"].values() if v is not None]
             check(max(q) < 3.5, f"{key} events aligned: passer-ball median {q} m (offsets {info['event_offset_s']})")
-        cv = cv_errors(a)
+        cv = cv_errors(a, T_OBS, T_PRED)
         if e:
             for h, step in ((1, 5), (2, 10), (4, 20)):
                 ours, theirs = cv["player"][step - 1], e["cv_player_by_horizon"][step - 1]
@@ -136,8 +139,8 @@ def main():
     items = [ds.get_numpy(int(i)) for i in idx]
     b = {k: np.stack([it[k] for it in items]) for k in items[0]}
     B = len(idx)
-    expect = {"x_obs": (B, 20, 23, 9), "mask_obs": (B, 20, 23), "obs_pos": (B, 20, 23, 2),
-              "y_fut": (B, 20, 23, 2), "mask_fut": (B, 20, 23), "last_pos": (B, 23, 2),
+    expect = {"x_obs": (B, T_OBS, 23, 9), "mask_obs": (B, T_OBS, 23), "obs_pos": (B, T_OBS, 23, 2),
+              "y_fut": (B, T_PRED, 23, 2), "mask_fut": (B, T_PRED, 23), "last_pos": (B, 23, 2),
               "agent_type": (B, 23), "team": (B, 23), "role": (B, 23), "context": (B, 3)}
     check(all(b[k].shape == v for k, v in expect.items()), "item shapes match the documented interface")
     check(all(np.isfinite(v).all() for v in b.values() if v.dtype.kind == "f"), "no NaN or inf")
@@ -199,7 +202,7 @@ def main():
     else:
         from soccer_dataset import edge_features, make_loader
         tb = next(iter(make_loader(ds, batch_size=64, shuffle=True)))
-        check(tb["x_obs"].dtype == torch.float32 and tuple(tb["x_obs"].shape) == (64, 20, 23, 9), "torch DataLoader batch")
+        check(tb["x_obs"].dtype == torch.float32 and tuple(tb["x_obs"].shape) == (64, T_OBS, 23, 9), "torch DataLoader batch")
         ef = edge_features(tb["obs_pos"][:, -1], tb["team"], tb["mask_obs"][:, -1])
         check(tuple(ef.shape) == (64, 23, 23, 4), "edge features (B, N, N, 4)")
     return finish()
